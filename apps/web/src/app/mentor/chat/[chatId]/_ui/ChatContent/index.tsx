@@ -55,7 +55,7 @@ const RoomContent = ({ chatId, userId }: { chatId: number; userId: number }) => 
     snapshot.connection === "connected" && snapshot.historyStatus === "ready" && partner.isSuccess && !accessDenied;
 
   return (
-    <div className="relative flex h-[calc(100dvh-112px)] min-h-0 flex-col">
+    <div className="relative flex h-[calc(100dvh-112px)] min-h-0 flex-col md:h-[calc(100dvh-64px)]">
       <div className="flex shrink-0 items-center justify-between gap-2 border-b border-k-50 px-5 py-3">
         <p role="status" className="text-k-600 typo-regular-4">
           {CONNECTION_LABEL[snapshot.connection]}
@@ -220,7 +220,7 @@ const RoomContent = ({ chatId, userId }: { chatId: number; userId: number }) => 
 };
 
 const ChatContent = ({ chatId }: { chatId: number }) => (
-  <ChatAccess fallbackHeader={<TopDetailNavigation title="멘토 채팅" backHref="/mentor/chat" />}>
+  <ChatAccess fallbackHeader={<TopDetailNavigation showOnDesktop title="멘토 채팅" backHref="/mentor/chat" />}>
     {(userId) => (
       <>
         <ChatNavBar chatId={chatId} userId={userId} />

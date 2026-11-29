@@ -17,11 +17,27 @@ export default defineConfig({
     video: "retain-on-failure",
   },
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
-    { name: "mobile", use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 } } },
+    { name: "desktop", testIgnore: "**/responsive.spec.ts", use: { ...devices["Desktop Chrome"] } },
+    {
+      name: "mobile",
+      testIgnore: "**/responsive.spec.ts",
+      use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 } },
+    },
+    { name: "responsive", testMatch: "**/responsive.spec.ts", use: { ...devices["Desktop Chrome"] } },
   ],
   webServer: [
     { command: "node e2e/fixtures/server.mjs", url: "http://127.0.0.1:43180/__health", reuseExistingServer: false },
+    {
+      command: "pnpm --filter @solid-connect/university-web exec next dev --hostname 127.0.0.1 --port 43182",
+      url: "http://127.0.0.1:43182/university/inha",
+      reuseExistingServer: false,
+      timeout: 120_000,
+      env: {
+        NEXT_PUBLIC_API_SERVER_URL: "http://127.0.0.1:43180",
+        NEXT_TELEMETRY_DISABLED: "1",
+        SENTRY_AUTH_TOKEN: "",
+      },
+    },
     {
       command: "pnpm exec next dev --hostname 127.0.0.1 --port 43181",
       url: "http://127.0.0.1:43181/login",

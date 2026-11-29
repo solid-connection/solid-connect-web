@@ -20,7 +20,7 @@ const ChatDetailPage = async ({ params }: ChatDetailPageProps) => {
 
   if (!/^\d+$/.test(chatIdParam) || !Number.isSafeInteger(chatId) || chatId <= 0) notFound();
   return (
-    <div className="flex w-full flex-col">
+    <div className="flex w-full flex-col md:mx-auto md:max-w-5xl md:border-x md:border-k-100">
       <ChatContent key={chatId} chatId={chatId} />
     </div>
   );

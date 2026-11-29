@@ -4,11 +4,14 @@ import "../src/styles/globals.css";
 const preview: Preview = {
   parameters: { nextjs: { appDirectory: true }, layout: "padded" },
   decorators: [
-    (Story) => (
-      <div className="mx-auto w-full max-w-screen-sm">
+    (Story, context) =>
+      context.parameters.layout === "fullscreen" ? (
         <Story />
-      </div>
-    ),
+      ) : (
+        <div className="mx-auto w-full max-w-screen-sm">
+          <Story />
+        </div>
+      ),
   ],
   tags: ["autodocs"],
 };

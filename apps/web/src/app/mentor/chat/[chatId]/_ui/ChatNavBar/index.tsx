@@ -15,6 +15,7 @@ const ChatNavBar = ({ chatId, userId }: ChatNavBarProps) => {
   return (
     <nav aria-label="채팅 탐색">
       <TopDetailNavigation
+        showOnDesktop
         title={partnerInfo?.nickname ? `${partnerInfo.nickname}님과 채팅` : "멘토 채팅"}
         backHref="/mentor/chat"
         icon={

@@ -222,14 +222,16 @@ jobs:
     name: Web - E2E (${{ matrix.project }})
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    needs: [detect-changes, web-quality-check]
+    needs: [detect-changes, web-quality-check, university-web-quality-check]
     if: |
-      (needs.detect-changes.outputs.web == 'true' || needs.detect-changes.outputs.root == 'true') &&
-      needs.web-quality-check.result == 'success'
+      always() &&
+      (needs.detect-changes.outputs.web == 'true' || needs.detect-changes.outputs.university-web == 'true' || needs.detect-changes.outputs.root == 'true') &&
+      (needs.web-quality-check.result == 'success' || needs.web-quality-check.result == 'skipped') &&
+      (needs.university-web-quality-check.result == 'success' || needs.university-web-quality-check.result == 'skipped')
     strategy:
       fail-fast: false
       matrix:
-        project: [desktop, mobile]
+        project: [desktop, mobile, responsive]
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v3

@@ -1,5 +1,6 @@
 import { createServer } from "node:http";
 import { WebSocket, WebSocketServer } from "ws";
+import { searchUniversities, universities, universityDetail } from "./universities.mjs";
 
 // Local-only REST + SockJS/STOMP contract fixture. Never connects to the real API.
 const host = "127.0.0.1";
@@ -202,9 +203,27 @@ const server = createServer(async (req, res) => {
     const count = [...raw.matchAll(/filename="/g)].length;
     return json(Array.from({ length: count }, () => ({ fileUrl: `http://${host}:${port}/image.png` })));
   }
-  if (path === "/news") return json({ newsResponseList: [] });
-  if (path === "/univ-apply-infos/recommend") return json({ recommendedUniversities: [] });
-  if (path.startsWith("/univ-apply-infos/search/")) return json({ univApplyInfoPreviews: [] });
+  if (path === "/news")
+    return json({
+      newsResponseList: [
+        {
+          id: 1,
+          title: "교환학생 준비 소식",
+          description: "InternationalStudentExchangeApplicationInformation".repeat(3),
+          url: "https://example.test/news",
+          thumbnailUrl: "/svgs/placeholders/image-placeholder.svg",
+        },
+      ],
+    });
+  if (path === "/univ-apply-infos/recommend")
+    return json({ recommendedUniversities: universities.filter((item) => item.id <= 6) });
+  if (path.startsWith("/univ-apply-infos/search/"))
+    return json({ univApplyInfoPreviews: searchUniversities(url.searchParams) });
+  const universityId = path.match(/^\/univ-apply-infos\/(\d+)$/);
+  if (universityId) {
+    const detail = universityDetail(Number(universityId[1]));
+    return detail ? json(detail) : json({}, 404);
+  }
   if (path.startsWith("/boards/"))
     return json([
       {
