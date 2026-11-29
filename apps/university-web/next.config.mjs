@@ -21,6 +21,7 @@ const imageRemotePatterns = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  transpilePackages: ["@solid-connect/ui"],
   assetPrefix: "/university-static",
   reactCompiler: {
     compilationMode: "annotation",

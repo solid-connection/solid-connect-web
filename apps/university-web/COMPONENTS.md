@@ -6,6 +6,8 @@ This document defines the component standardization patterns for Solid Connectio
 
 ## Component Categories
 
+Both sites share design tokens and service UI primitives. Find available components and import paths in the [web design system](../../packages/ui/README.md).
+
 ### 1. UI Components (`/components/ui/`)
 
 Generic, reusable UI components that are domain-agnostic.
