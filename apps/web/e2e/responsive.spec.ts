@@ -1,6 +1,6 @@
 import { expect, login, openChat, test } from "./fixtures/test";
 
-const widths = [390, 767, 768, 1024, 1280, 1440, 1536];
+const widths = [360, 390, 767, 768, 1024, 1280, 1440, 1536];
 async function noHorizontalOverflow(page: import("@playwright/test").Page) {
   await expect
     .poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth))
@@ -24,6 +24,12 @@ test("홈 탐색과 카드가 앱과 웹 경계에서 겹치거나 잘리지 않
       await expect(page.getByRole("link", { name: "학교 검색하기", exact: true })).toBeVisible();
       await noHorizontalOverflow(page);
       if (width < 768) {
+        const news = page.getByRole("region", { name: "솔커에서 맛보는 소식" });
+        await expect(news.getByRole("link", { name: /교환학생 준비 소식/ })).toHaveAttribute(
+          "href",
+          "https://example.test/news",
+        );
+        expect(await news.evaluate((section) => section.scrollWidth - section.clientWidth)).toBeLessThanOrEqual(1);
         const card = page.getByRole("link", {
           name: "매우 긴 이름의 국제 교환학생 파견 프로그램을 운영하는 테스트 대학교",
           exact: true,
@@ -37,7 +43,7 @@ test("홈 탐색과 카드가 앱과 웹 경계에서 겹치거나 잘리지 않
         await expect(cards.first()).toBeVisible();
         expect((await cards.first().boundingBox())!.width).toBeGreaterThanOrEqual(220);
       }
-      if ([390, 768, 1440].includes(width))
+      if ([360, 390, 768, 1440].includes(width))
         await page.screenshot({ caret: "initial", path: test.info().outputPath(`home-${width}.png`), fullPage: true });
     });
   }
@@ -74,7 +80,7 @@ test("대학 목록에서 폭을 바꾸고 검색과 빈 결과 및 초기화를
     await page.setViewportSize({ width, height: 1000 });
     await expect(page.getByRole("link").filter({ hasText: "매우 긴 이름의 국제" }).first()).toBeVisible();
     await noHorizontalOverflow(page);
-    if ([390, 768, 1440].includes(width))
+    if ([360, 390, 768, 1440].includes(width))
       await page.screenshot({ caret: "initial", path: test.info().outputPath(`catalog-${width}.png`) });
   }
   const search = page.getByPlaceholder("학교명 또는 국가 검색").filter({ visible: true });
@@ -114,7 +120,7 @@ test("채팅 작성기와 참여자 탐색이 모든 폭에서 화면 안에 있
     expect(composer.x + composer.width).toBeLessThanOrEqual(width);
     expect(composer.y + composer.height).toBeLessThanOrEqual(1000);
     await noHorizontalOverflow(page);
-    if ([390, 768, 1440].includes(width))
+    if ([360, 390, 768, 1440].includes(width))
       await page.screenshot({ caret: "initial", path: test.info().outputPath(`chat-${width}.png`), fullPage: true });
   }
   await page.getByRole("button", { name: "메시지 보내기" }).click();

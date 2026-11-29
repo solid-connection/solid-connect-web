@@ -203,7 +203,18 @@ const server = createServer(async (req, res) => {
     const count = [...raw.matchAll(/filename="/g)].length;
     return json(Array.from({ length: count }, () => ({ fileUrl: `http://${host}:${port}/image.png` })));
   }
-  if (path === "/news") return json({ newsResponseList: [] });
+  if (path === "/news")
+    return json({
+      newsResponseList: [
+        {
+          id: 1,
+          title: "교환학생 준비 소식",
+          description: "InternationalStudentExchangeApplicationInformation".repeat(3),
+          url: "https://example.test/news",
+          thumbnailUrl: "/svgs/placeholders/image-placeholder.svg",
+        },
+      ],
+    });
   if (path === "/univ-apply-infos/recommend")
     return json({ recommendedUniversities: universities.filter((item) => item.id <= 6) });
   if (path.startsWith("/univ-apply-infos/search/"))

@@ -4,9 +4,15 @@ import type { News } from "@/types/news";
 import type { ListUniversity } from "@/types/university";
 import useIsDesktopViewport from "@/utils/useIsDesktopViewport";
 import FindLastYearScoreBar from "../FindLastYearScoreBar";
-import HomeDesktopView from "../HomeDesktopView";
 import type { HomeDesktopData } from "../HomeDesktopView/_utils/getHomeDesktopData";
+import HomeDesktopEntryPanel from "../HomeDesktopView/HomeDesktopEntryPanel";
+import {
+  DesktopHomeHeader,
+  DesktopSchoolCounts,
+  DesktopSchoolListAndNews,
+} from "../HomeDesktopView/HomeDesktopSections";
 import HomeEntrySection from "../HomeEntrySection";
+import HomeEntrySectionSkeleton from "../HomeEntrySection/skeleton";
 import { HomeUniversitySearchProvider } from "../HomeUniversitySearchSection/_hooks/HomeUniversitySearchProvider";
 import NewsSection from "../NewsSection";
 import PopularUniversitySection from "../PopularUniversitySection";
@@ -28,35 +34,40 @@ const HomeResponsiveView = ({
 }: HomeResponsiveContentProps) => {
   const isDesktop = useIsDesktopViewport();
 
-  if (isDesktop === null) {
-    return <div aria-hidden className="min-h-screen bg-white md:bg-k-50" />;
-  }
-
-  if (isDesktop) {
-    return (
-      <HomeDesktopView
-        recommendedUniversities={recommendedUniversities}
-        desktopData={desktopData}
-        newsList={newsList}
-      />
-    );
-  }
-
   return (
-    <div className="w-full">
-      <FindLastYearScoreBar />
-      <HomeEntrySection />
-
-      <div className="border-t-[5px] border-k-50 py-5 pl-5">
-        <div className="mb-2 flex items-center gap-1.5 font-serif text-k-700 typo-sb-7">실시간 인기있는 파견학교</div>
-        <PopularUniversitySection universities={recommendedUniversities} />
+    <div className="mx-auto min-h-screen w-full max-w-screen-2xl bg-white md:px-6 md:py-8 lg:px-10">
+      <div className="md:hidden">
+        <FindLastYearScoreBar />
       </div>
-
-      <div className="p-5">
-        <UniversityList homeUniversityPreviews={homeUniversityPreviews} />
+      <DesktopHomeHeader />
+      <div className="md:grid md:items-start md:gap-8 xl:grid-cols-[300px_minmax(0,1fr)]">
+        <aside className="min-w-0 md:grid md:grid-cols-2 md:gap-6 xl:sticky xl:top-8 xl:block xl:space-y-6">
+          {isDesktop === null ? (
+            <HomeEntrySectionSkeleton />
+          ) : isDesktop ? (
+            <HomeDesktopEntryPanel />
+          ) : (
+            <HomeEntrySection />
+          )}
+          <div className="hidden md:block">
+            <DesktopSchoolCounts {...desktopData} />
+          </div>
+        </aside>
+        <main className="min-w-0 md:space-y-8">
+          <PopularUniversitySection universities={recommendedUniversities} />
+          {isDesktop === true && (
+            <DesktopSchoolListAndNews previewUniversities={desktopData.previewUniversities} newsList={newsList} />
+          )}
+          {isDesktop === false && (
+            <>
+              <div className="p-5">
+                <UniversityList homeUniversityPreviews={homeUniversityPreviews} />
+              </div>
+              <NewsSection newsList={newsList} />
+            </>
+          )}
+        </main>
       </div>
-
-      <NewsSection newsList={newsList} />
     </div>
   );
 };

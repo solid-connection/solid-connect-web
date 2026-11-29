@@ -2,9 +2,9 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import useAuthStore from "@/lib/zustand/useAuthStore";
 import { HomeUniversityName, type ListUniversity } from "@/types/university";
-import { HomeUniversitySearchProvider } from "../HomeUniversitySearchSection/_hooks/HomeUniversitySearchProvider";
+import HomeResponsiveContent from "../HomeResponsiveContent";
+import { getHomeUniversityPreviews } from "../UniversityList/_utils/getHomeUniversityPreviews";
 import { getHomeDesktopData } from "./_utils/getHomeDesktopData";
-import HomeDesktopView from "./index";
 
 const universities: ListUniversity[] = Array.from({ length: 6 }, (_, index) => ({
   id: index + 1,
@@ -20,28 +20,26 @@ const universities: ListUniversity[] = Array.from({ length: 6 }, (_, index) => (
 }));
 const meta = {
   title: "Screens/HomeDesktop",
-  component: HomeDesktopView,
+  component: HomeResponsiveContent,
   parameters: { layout: "fullscreen" },
-  args: { recommendedUniversities: universities, desktopData: getHomeDesktopData(universities), newsList: [] },
-  decorators: [
-    (Story) => (
-      <HomeUniversitySearchProvider>
-        <Story />
-      </HomeUniversitySearchProvider>
-    ),
-  ],
+  args: {
+    homeUniversityPreviews: getHomeUniversityPreviews(universities),
+    recommendedUniversities: universities,
+    desktopData: getHomeDesktopData(universities),
+    newsList: [],
+  },
   beforeEach: () => {
     const previous = useAuthStore.getState();
     useAuthStore.getState().clearAccessToken();
     return () => useAuthStore.setState(previous);
   },
-} satisfies Meta<typeof HomeDesktopView>;
+} satisfies Meta<typeof HomeResponsiveContent>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Guest: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const form = canvas.getByRole("region", { name: "파견학교 검색" });
+    const form = await canvas.findByRole("region", { name: "파견학교 검색" });
     await userEvent.click(within(form).getByRole("button", { name: "경희대" }));
     await expect(canvas.getByRole("link", { name: "학교 검색하기" })).toHaveAttribute("href", "/university/kyunghee");
   },
@@ -54,7 +52,7 @@ export const Authenticated: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole("heading", { name: "빠른 실행" })).toBeVisible();
+    await expect(await canvas.findByRole("heading", { name: "빠른 실행" })).toBeVisible();
     await expect(canvas.getByRole("link", { name: "성적 입력하기" })).toHaveAttribute("href", "/university/score");
     await expect(canvas.queryByRole("region", { name: "파견학교 검색" })).not.toBeInTheDocument();
   },
@@ -64,7 +62,7 @@ export const Empty: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByText("표시할 파견학교가 없어요.")).toBeVisible();
-    await expect(canvas.getByRole("link", { name: "학교 검색하기" })).toBeVisible();
+    await expect(await canvas.findByRole("link", { name: "학교 검색하기" })).toBeVisible();
   },
 };
 const longNames = universities.map((university) => ({
