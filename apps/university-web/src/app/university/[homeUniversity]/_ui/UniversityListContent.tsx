@@ -12,15 +12,15 @@ import {
   type CountryCode,
   type HomeUniversitySlug,
   LanguageTestType,
-  type ListUniversity,
   RegionEnumExtend,
+  type UniversityListRow,
 } from "@/types/university";
 
 import RegionFilter from "./RegionFilter";
 import SearchBar from "./SearchBar";
 
 interface UniversityListContentProps {
-  universities: ListUniversity[];
+  universities: UniversityListRow[];
   homeUniversitySlug: HomeUniversitySlug;
   title: string;
 }
@@ -135,7 +135,7 @@ const UniversityListContentInner = ({ universities, homeUniversitySlug, title }:
 
 type UniversityListViewProps = {
   isCurrentTermEmpty: boolean;
-  universities: ListUniversity[];
+  universities: UniversityListRow[];
   homeUniversitySlug: HomeUniversitySlug;
   searchText: string;
   selectedRegions: RegionEnumExtend[];
@@ -158,6 +158,7 @@ const UniversityListMobileView = ({
       <RegionFilter selectedRegions={selectedRegions} onRegionChange={(region) => setSelectedRegions([region])} />
       <ResultCount count={universities.length} />
       <UniversityResultList
+        layout="mobile"
         universities={universities}
         homeUniversitySlug={homeUniversitySlug}
         isCurrentTermEmpty={isCurrentTermEmpty}
@@ -212,6 +213,7 @@ const UniversityListDesktopView = ({
             <span className="text-k-400 typo-medium-5">최신 파견학기 기준</span>
           </div>
           <UniversityResultList
+            layout="desktop"
             universities={universities}
             homeUniversitySlug={homeUniversitySlug}
             isCurrentTermEmpty={isCurrentTermEmpty}
@@ -232,6 +234,7 @@ const UniversityListMobileFallback = ({
     <RegionFilterFallback />
     <ResultCount count={universities.length} />
     <UniversityResultList
+      layout="mobile"
       universities={universities}
       homeUniversitySlug={homeUniversitySlug}
       isCurrentTermEmpty={universities.length === 0}
@@ -274,6 +277,7 @@ const UniversityListDesktopFallback = ({ universities, homeUniversitySlug, title
           <span className="text-k-400 typo-medium-5">최신 파견학기 기준</span>
         </div>
         <UniversityResultList
+          layout="desktop"
           universities={universities}
           homeUniversitySlug={homeUniversitySlug}
           isCurrentTermEmpty={universities.length === 0}
@@ -333,12 +337,14 @@ const ResultCount = ({ count }: { count: number }) => (
 );
 
 const UniversityResultList = ({
+  layout,
   isCurrentTermEmpty = false,
   universities,
   homeUniversitySlug,
   className,
 }: {
-  universities: ListUniversity[];
+  layout: "mobile" | "desktop";
+  universities: UniversityListRow[];
   homeUniversitySlug: HomeUniversitySlug;
   className?: string;
   isCurrentTermEmpty?: boolean;
@@ -348,7 +354,12 @@ const UniversityResultList = ({
   }
 
   return (
-    <UniversityCards colleges={universities} className={className} linkPrefix={`/university/${homeUniversitySlug}`} />
+    <UniversityCards
+      layout={layout}
+      colleges={universities}
+      className={className}
+      linkPrefix={`/university/${homeUniversitySlug}`}
+    />
   );
 };
 

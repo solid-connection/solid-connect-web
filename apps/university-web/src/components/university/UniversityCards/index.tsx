@@ -4,7 +4,7 @@ import { useWindowVirtualizer } from "@tanstack/react-virtual";
 import clsx from "clsx";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import type { ListUniversity } from "@/types/university";
+import type { UniversityListRow } from "@/types/university";
 import UniversityCard from "../../ui/UniverSityCard";
 
 const UNIVERSITY_CARD_HEIGHT = 91;
@@ -14,14 +14,21 @@ const ESTIMATED_UNIVERSITY_CARD_ROW_HEIGHT = UNIVERSITY_CARD_HEIGHT + UNIVERSITY
 const INITIAL_VIEWPORT_HEIGHT = 900;
 
 type UniversityCardsProps = {
-  colleges: ListUniversity[];
+  colleges: UniversityListRow[];
+  layout?: "mobile" | "desktop";
   style?: React.CSSProperties;
   className?: string;
   showCapacity?: boolean;
   linkPrefix?: string;
 };
 
-const UniversityCards = ({ colleges, style, className, showCapacity = true, linkPrefix }: UniversityCardsProps) => {
+const MobileUniversityCards = ({
+  colleges,
+  style,
+  className,
+  showCapacity = true,
+  linkPrefix,
+}: UniversityCardsProps) => {
   const listRef = useRef<HTMLDivElement>(null);
   const [scrollMargin, setScrollMargin] = useState(0);
 
@@ -64,53 +71,66 @@ const UniversityCards = ({ colleges, style, className, showCapacity = true, link
   const virtualItems = virtualizer.getVirtualItems();
 
   return (
-    <>
-      <div
-        ref={listRef}
-        className={clsx("relative w-full md:hidden", className)}
-        role="list"
-        style={{
-          ...style,
-          height: `${virtualizer.getTotalSize()}px`,
-        }}
-      >
-        {virtualItems.map((virtualItem) => {
-          const college = colleges[virtualItem.index];
+    <div
+      ref={listRef}
+      className={clsx("relative w-full md:hidden", className)}
+      role="list"
+      style={{
+        ...style,
+        height: `${virtualizer.getTotalSize()}px`,
+      }}
+    >
+      {virtualItems.map((virtualItem) => {
+        const college = colleges[virtualItem.index];
 
-          if (!college) {
-            return null;
-          }
+        if (!college) {
+          return null;
+        }
 
-          return (
-            <div
-              key={virtualItem.key}
-              ref={virtualizer.measureElement}
-              className="absolute left-0 top-0 w-full pb-2.5"
-              data-index={virtualItem.index}
-              role="listitem"
-              aria-posinset={virtualItem.index + 1}
-              aria-setsize={colleges.length}
-              style={{
-                transform: `translateY(${virtualItem.start - virtualizer.options.scrollMargin}px)`,
-              }}
-            >
-              <UniversityCard university={college} showCapacity={showCapacity} linkPrefix={linkPrefix} />
-            </div>
-          );
-        })}
-      </div>
-      <div
-        className={clsx("hidden gap-4 md:grid md:grid-cols-[repeat(auto-fit,minmax(min(100%,360px),1fr))]", className)}
-        style={style}
-      >
-        {colleges.map((college) => (
-          <div key={college.id}>
+        return (
+          <div
+            key={virtualItem.key}
+            ref={virtualizer.measureElement}
+            className="absolute left-0 top-0 w-full pb-2.5"
+            data-index={virtualItem.index}
+            role="listitem"
+            aria-posinset={virtualItem.index + 1}
+            aria-setsize={colleges.length}
+            style={{
+              transform: `translateY(${virtualItem.start - virtualizer.options.scrollMargin}px)`,
+            }}
+          >
             <UniversityCard university={college} showCapacity={showCapacity} linkPrefix={linkPrefix} />
           </div>
-        ))}
-      </div>
-    </>
+        );
+      })}
+    </div>
   );
 };
 
+const DesktopUniversityCards = ({
+  colleges,
+  style,
+  className,
+  showCapacity = true,
+  linkPrefix,
+}: UniversityCardsProps) => (
+  <div
+    className={clsx("hidden gap-4 md:grid md:grid-cols-[repeat(auto-fit,minmax(min(100%,360px),1fr))]", className)}
+    style={style}
+  >
+    {colleges.map((college) => (
+      <div key={college.id}>
+        <UniversityCard university={college} showCapacity={showCapacity} linkPrefix={linkPrefix} />
+      </div>
+    ))}
+  </div>
+);
+
+const UniversityCards = ({ layout, ...props }: UniversityCardsProps) => (
+  <>
+    {layout !== "desktop" && <MobileUniversityCards {...props} />}
+    {layout !== "mobile" && <DesktopUniversityCards {...props} />}
+  </>
+);
 export default UniversityCards;

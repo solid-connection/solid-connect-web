@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { getAllUniversitiesSafe } from "@/apis/universities/server";
 import TopDetailNavigation from "@/components/layout/TopDetailNavigation";
 import { getHomeUniversityBySlug, HOME_UNIVERSITY_SLUGS } from "@/constants/university";
-import type { HomeUniversitySlug } from "@/types/university";
+import type { HomeUniversitySlug, ListUniversity, UniversityListRow } from "@/types/university";
 
 import UniversityListContent from "./_ui/UniversityListContent";
 import UniversityListCsrFallback from "./_ui/UniversityListCsrFallback";
@@ -39,6 +39,22 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
+function toListRow(university: ListUniversity): UniversityListRow {
+  return {
+    id: university.id,
+    koreanName: university.koreanName,
+    homeUniversityName: university.homeUniversityName,
+    region: university.region,
+    country: university.country,
+    logoImageUrl: university.logoImageUrl,
+    studentCapacity: university.studentCapacity,
+    languageRequirements: university.languageRequirements.map(({ languageTestType, minScore }) => ({
+      languageTestType,
+      minScore,
+    })),
+  };
+}
+
 const UniversityListPage = async ({ params }: PageProps) => {
   const { homeUniversity } = await params;
 
@@ -69,7 +85,7 @@ const UniversityListPage = async ({ params }: PageProps) => {
         />
       ) : (
         <UniversityListContent
-          universities={universities}
+          universities={universities.map(toListRow)}
           homeUniversitySlug={homeUniversitySlug}
           title={`${universityInfo.shortName} 파견학교`}
         />
