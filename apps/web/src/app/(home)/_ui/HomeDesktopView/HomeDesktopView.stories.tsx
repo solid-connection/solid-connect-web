@@ -14,7 +14,7 @@ const universities: ListUniversity[] = Array.from({ length: 6 }, (_, index) => (
   country: "독일",
   region: "유럽권",
   logoImageUrl: "/svgs/placeholders/university-logo-placeholder.svg",
-  backgroundImageUrl: "/svgs/placeholders/university-background-placeholder.svg",
+  backgroundImageUrl: "/images/region_europe.jpeg",
   studentCapacity: 3,
   languageRequirements: [{ languageTestType: "TOEFL_IBT", minScore: "80" }],
 }));
@@ -89,16 +89,20 @@ export const NarrowContent: Story = {
 };
 export const ImageFailure: Story = {
   args: {
-    recommendedUniversities: universities.map((university) => ({
-      ...university,
-      backgroundImageUrl: "/missing-story-image.png",
-    })),
+    recommendedUniversities: [
+      { ...universities[0], backgroundImageUrl: "/missing-story-image.png" },
+      { ...universities[1], backgroundImageUrl: " " },
+      { ...universities[2], backgroundImageUrl: "/svgs/placeholders/university-background-placeholder.svg" },
+      universities[3],
+    ],
   },
   play: async ({ canvasElement }) => {
-    const image = within(canvasElement).getByRole("img", {
-      name: "교환학생 파견대학교 1 배경 이미지",
-    }) as HTMLImageElement;
-    await waitFor(() => expect(image.naturalWidth).toBeGreaterThan(0));
-    await expect(image.getAttribute("src")).toContain("university-background-placeholder.svg");
+    const popular = within(within(canvasElement).getByRole("region", { name: "실시간 인기있는 파견학교" }));
+    await waitFor(() =>
+      expect(popular.queryByRole("heading", { name: universities[0].koreanName })).not.toBeInTheDocument(),
+    );
+    await expect(popular.queryByRole("heading", { name: universities[1].koreanName })).not.toBeInTheDocument();
+    await expect(popular.queryByRole("heading", { name: universities[2].koreanName })).not.toBeInTheDocument();
+    await expect(popular.getByRole("heading", { name: universities[3].koreanName })).toBeVisible();
   },
 };
