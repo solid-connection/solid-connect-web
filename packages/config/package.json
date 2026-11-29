@@ -5,6 +5,11 @@
   "description": "Shared configuration files for Solid Connect monorepo",
   "files": [
     "biome",
-    "typescript"
-  ]
+    "typescript",
+    "tailwind"
+  ],
+  "dependencies": {
+    "tailwindcss": "^3.4.10",
+    "tailwindcss-animate": "^1.0.7"
+  }
 }

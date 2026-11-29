@@ -40,6 +40,46 @@
     "./textarea": {
       "types": "./src/textarea.tsx",
       "default": "./src/textarea.tsx"
+    },
+    "./block-button": {
+      "types": "./src/block-button.tsx",
+      "default": "./src/block-button.tsx"
+    },
+    "./round-button": {
+      "types": "./src/round-button.tsx",
+      "default": "./src/round-button.tsx"
+    },
+    "./form-input": {
+      "types": "./src/form-input.tsx",
+      "default": "./src/form-input.tsx"
+    },
+    "./empty-card": {
+      "types": "./src/empty-card.tsx",
+      "default": "./src/empty-card.tsx"
+    },
+    "./filter-chips": {
+      "types": "./src/filter-chips.tsx",
+      "default": "./src/filter-chips.tsx"
+    },
+    "./choice-tabs": {
+      "types": "./src/choice-tabs.tsx",
+      "default": "./src/choice-tabs.tsx"
+    },
+    "./checkbox": {
+      "types": "./src/checkbox.tsx",
+      "default": "./src/checkbox.tsx"
+    },
+    "./progress": {
+      "types": "./src/progress.tsx",
+      "default": "./src/progress.tsx"
+    },
+    "./filter-dropdown": {
+      "types": "./src/filter-dropdown.tsx",
+      "default": "./src/filter-dropdown.tsx"
+    },
+    "./select": {
+      "types": "./src/select.tsx",
+      "default": "./src/select.tsx"
     }
   },
   "types": "./src/index.ts",
@@ -58,11 +98,15 @@
     }
   },
   "dependencies": {
+    "@radix-ui/react-checkbox": "^1.1.4",
     "@radix-ui/react-label": "^2.1.2",
+    "@radix-ui/react-progress": "^1.1.2",
+    "@radix-ui/react-select": "^2.1.6",
     "@radix-ui/react-slot": "^1.2.4",
     "@radix-ui/react-tabs": "^1.1.13",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "lucide-react": "^0.479.0",
     "tailwind-merge": "^3.0.2"
   },
   "devDependencies": {
