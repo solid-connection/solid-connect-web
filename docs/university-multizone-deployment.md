@@ -147,6 +147,31 @@ pnpm --filter @solid-connect/university-web run build
 - university web build route 목록에는 `/university`, `/university/:homeUniversity`, `/university/:homeUniversity/:id`가 SSG로 표시된다.
 - university web의 SSG 데이터 fetch가 실패하면 빈 catalog를 만들지 않고 build가 실패한다.
 
+## 목록을 열 때 발생하는 리라이트 줄이기
+
+사용자가 메인 도메인에서 대학 목록을 열면 웹 앱이 대학 앱으로 요청을 전달한다. 대학 카드를 미리 읽을 때도 같은 경로를 거친다. 학교 수가 많으면 목록만 본 사용자가 방문하지 않을 상세 페이지까지 요청하게 된다.
+
+대학 목록과 검색 결과의 `UniversityCard`에 `prefetch={false}`를 적용한다. 같은 대학 앱 안에서 상세 화면으로 이동할 때는 Next.js의 `Link`가 클릭 시점에 데이터를 가져온다. 이미 읽어 둔 상세 화면으로 이동할 때보다 첫 클릭에 요청 시간이 더 들 수 있다. 홈에서 대학 앱으로 넘어가는 링크는 기존의 일반 링크를 쓴다.
+
+### 배포 전후 비교
+
+같은 목록 데이터로 두 앱을 프로덕션 모드에서 빌드한다. 새 브라우저 세션에서 메인 웹을 통해 `/university/inha`에 접속하고 화면을 스크롤하지 않은 채 3.5초 기다린다. 개발자 도구의 네트워크 탭에서 숫자 학교 ID로 끝나는 상세 경로의 RSC 요청 수를 센다. RSC는 Next.js가 화면을 그리는 데 쓰는 서버 컴포넌트 데이터다. 그런 다음 카드를 눌러 주소와 학교 이름이 맞는지 확인한다.
+
+| 새 세션의 화면 너비 | 변경 전 상세 데이터 요청 | 변경 후 상세 데이터 요청 |
+| --- | ---: | ---: |
+| 390px | 35 | 0 |
+| 1440px | 67 | 0 |
+
+이 수치는 로컬 테스트 데이터로 목록을 처음 열었을 때의 측정값이다. 운영 효과는 같은 기간의 대학 목록 방문 1천 회당 외부 리라이트 요청 수와 전송 바이트로 비교한다. 절약한 비용을 계산할 때는 실제 요금제의 사용량과 청구 내역을 함께 확인한다. 첫 상세 이동이 느려졌는지도 모바일 환경에서 확인한다.
+
+### 정적 파일이 다음 병목일 때
+
+운영에서 `/university-static/_next/static/`가 전송량의 큰 비중을 차지하면 대학 앱의 `assetPrefix`에 정적 파일 전용 도메인을 지정하는 방법을 검토한다. 이 설정은 브라우저가 빌드된 JS와 CSS를 메인 웹 리라이트를 거치지 않고 받게 한다. 먼저 한 프리뷰에서 적용한 뒤 폰트 로딩과 콘텐츠 보안 정책을 확인한다. 배포를 넘겨 열어 둔 탭에서도 이전 빌드의 파일을 받을 수 있어야 한다. `public` 이미지 경로는 별도로 확인한다.
+
+카탈로그 페이지 캐시까지 조정할 때는 HTML 응답과 RSC 응답의 구분 및 대학 데이터 갱신 직후의 무효화를 먼저 검증한다. 메인 웹이 소유한 점수와 지원 경로에는 카탈로그 캐시를 적용하지 않는다.
+
+동작 기준은 [Next.js Link](https://nextjs.org/docs/app/api-reference/components/link#prefetch)와 [멀티존 탐색](https://nextjs.org/docs/app/guides/multi-zones#linking-between-zones) 및 [Vercel 외부 리라이트 캐싱](https://vercel.com/docs/routing/rewrites#caching-rewrites-to-external-origins)에서 확인할 수 있다.
+
 ## 참고 문서
 
 - Next.js Multi-Zones: https://nextjs.org/docs/pages/guides/multi-zones

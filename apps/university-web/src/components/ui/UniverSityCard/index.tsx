@@ -28,7 +28,12 @@ const UniversityCard = ({ university, showCapacity = true, linkPrefix = "/univer
       : "/university";
 
   return (
-    <Link className="block" href={universityDetailHref} aria-labelledby={`university-name-${university.id}`}>
+    <Link
+      prefetch={false}
+      className="block"
+      href={universityDetailHref}
+      aria-labelledby={`university-name-${university.id}`}
+    >
       <div className="relative h-[91px] w-full overflow-hidden rounded-lg border border-solid border-k-100 transition-transform hover:-translate-y-0.5 hover:shadow-md hover:shadow-black/10 md:h-[112px]">
         <div className="flex h-full items-center justify-between gap-4 px-5 py-3.5 md:px-6 md:py-5">
           <div className="flex min-w-0 gap-[23.5px] md:gap-5">
