@@ -1,10 +1,9 @@
 "use client";
 
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@solid-connect/ui/select";
 import clsx from "clsx";
 import { useMemo, useState } from "react";
-
 import TextModal from "@/components/modal/TextModal";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/Select";
 
 import type { ListUniversity } from "@/types/university";
 import {

@@ -1,10 +1,10 @@
 "use client";
 
+import { Progress } from "@solid-connect/ui/progress";
 import { useRouter, useSearchParams } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
 import { usePostSignUp } from "@/apis/Auth";
 import { useUploadProfileImagePublic } from "@/apis/image-upload";
-import { Progress } from "@/components/ui/Progress";
 import { showIconToast } from "@/lib/toast/showIconToast";
 import useAuthStore from "@/lib/zustand/useAuthStore";
 

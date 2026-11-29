@@ -1,10 +1,9 @@
 "use client";
 
+import { BlockButton } from "@solid-connect/ui/block-button";
 import clsx from "clsx";
 import { useState } from "react";
 import { useFormContext } from "react-hook-form";
-
-import BlockBtn from "@/components/button/BlockBtn";
 import { mentorRegionList } from "@/constants/regions";
 import { COUNTRY_CODE_MAP } from "@/constants/university";
 import type { CountryCode } from "@/types/university";
@@ -141,9 +140,9 @@ const InterestCountriesScreenBase = ({ onNext, isDesktop }: InterestCountriesScr
         )}
       >
         <div className={clsx({ "mx-auto w-full max-w-app px-5 md:max-w-none": !isDesktop })}>
-          <BlockBtn className="mb-[29px]" disabled={!selectedCountryCode} onClick={handleNext}>
+          <BlockButton className="mb-[29px]" disabled={!selectedCountryCode} onClick={handleNext}>
             다음
-          </BlockBtn>
+          </BlockButton>
         </div>
       </div>
     </div>

@@ -1,7 +1,7 @@
 "use client";
 
+import { LinkifyText } from "@solid-connect/ui/linkify-text";
 import Image from "@/components/ui/FallbackImage";
-import LinkifyText from "@/components/ui/LinkifyText";
 import type { LanguageRequirement } from "@/types/university";
 import { DEFAULT_LANGUAGE_TEST_LOGO_SRC, formatLanguageTestName, getLanguageTestLogo } from "@/utils/languageUtils";
 

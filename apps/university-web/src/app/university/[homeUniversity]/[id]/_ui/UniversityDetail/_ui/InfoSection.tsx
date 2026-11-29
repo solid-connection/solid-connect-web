@@ -1,8 +1,7 @@
 "use client";
 
+import { LinkifyText } from "@solid-connect/ui/linkify-text";
 import { useState } from "react";
-
-import LinkifyText from "@/components/ui/LinkifyText";
 
 interface InfoSectionProps {
   semesterRequirement: string;

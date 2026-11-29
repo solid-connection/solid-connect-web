@@ -1,7 +1,6 @@
+import { LinkifyText } from "@solid-connect/ui/linkify-text";
 import Link from "next/link";
-
 import Image from "@/components/ui/FallbackImage";
-import LinkifyText from "@/components/ui/LinkifyText";
 import type { University } from "@/types/university";
 import { normalizeImageUrlToUploadCdn } from "@/utils/cdnUrl";
 import { formatLanguageTestName, getLanguageTestLogo } from "@/utils/languageUtils";

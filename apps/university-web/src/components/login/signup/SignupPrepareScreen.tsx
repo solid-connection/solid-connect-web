@@ -1,8 +1,8 @@
 "use client";
 
+import { BlockButton } from "@solid-connect/ui/block-button";
 import clsx from "clsx";
 import type { Dispatch, SetStateAction } from "react";
-import BlockBtn from "@/components/button/BlockBtn";
 import { showIconToast } from "@/lib/toast/showIconToast";
 import { IconPrepare1, IconPrepare2, IconPrepare3 } from "@/public/svgs/auth";
 import { type PreparationStatus, PreparationStatusEnum } from "@/types/auth";
@@ -67,9 +67,9 @@ const SignupPrepareScreen = ({ preparation, setPreparation, toNextStage }: Signu
       </div>
 
       <div className="mt-10 px-5 pb-7">
-        <BlockBtn disabled={!preparation} onClick={submit}>
+        <BlockButton disabled={!preparation} onClick={submit}>
           다음
-        </BlockBtn>
+        </BlockButton>
       </div>
     </div>
   );

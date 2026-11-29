@@ -1,12 +1,12 @@
 "use client";
 
+import { BlockButton } from "@solid-connect/ui/block-button";
+import { ChoiceTabs } from "@solid-connect/ui/choice-tabs";
 import clsx from "clsx";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useGetMyGpaScore, useGetMyLanguageTestScore } from "@/apis/Scores";
 import { getSchoolEmailVerificationPath } from "@/app/my/school-email/_lib/returnTo";
-import BlockBtn from "@/components/button/BlockBtn";
-import Tab from "@/components/ui/Tab";
 import { showIconToast } from "@/lib/toast/showIconToast";
 import useAuthStore from "@/lib/zustand/useAuthStore";
 import { IconSolidConnectionSmallLogo } from "@/public/svgs/my";
@@ -109,7 +109,7 @@ const ScoreMobileView = ({
   return (
     <div className="h-full">
       <div className="mx-5 mb-40">
-        <Tab<ScoreTab> choices={SCORE_TAB_CHOICES} choice={curTab} setChoice={setCurTab} />
+        <ChoiceTabs<ScoreTab> choices={SCORE_TAB_CHOICES} choice={curTab} setChoice={setCurTab} />
         {isEmptyCurrentTab ? (
           <MobileScoreEmptyState />
         ) : (
@@ -124,7 +124,7 @@ const ScoreMobileView = ({
       </div>
       <div className="fixed bottom-14 left-0 right-0 w-full max-w-app bg-white md:bottom-0 md:left-[88px] md:right-auto md:w-[calc(100%-88px)] md:max-w-none">
         <div className="mb-[37px] px-5">
-          <BlockBtn onClick={onSubmitClick}>{getSubmitLabel(curTab)}</BlockBtn>
+          <BlockButton onClick={onSubmitClick}>{getSubmitLabel(curTab)}</BlockButton>
         </div>
       </div>
     </div>
@@ -162,7 +162,7 @@ const ScoreDesktopView = ({
                 <p className="mt-1 text-k-500 typo-medium-3">현재 탭에 등록된 성적 {currentScoreCount}개</p>
               </div>
               <div className="w-72">
-                <Tab<ScoreTab> choices={SCORE_TAB_CHOICES} choice={curTab} setChoice={setCurTab} />
+                <ChoiceTabs<ScoreTab> choices={SCORE_TAB_CHOICES} choice={curTab} setChoice={setCurTab} />
               </div>
             </div>
 

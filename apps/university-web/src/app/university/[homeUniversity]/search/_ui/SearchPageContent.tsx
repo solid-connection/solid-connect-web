@@ -1,12 +1,13 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { ChoiceChip } from "@solid-connect/ui/choice-chip";
+import { FilterDropdown } from "@solid-connect/ui/filter-dropdown";
 import clsx from "clsx";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Controller, type SubmitHandler, useForm } from "react-hook-form";
 import { z } from "zod";
-import CustomDropdown from "@/components/search/CustomDropdown";
 import { REGIONS_SEARCH } from "@/constants/university";
 import { IconHatColor, IconHatGray, IconLocationColor, IconLocationGray, IconSearch } from "@/public/svgs/search";
 import { CountryCode, LanguageTestType } from "@/types/university";
@@ -132,9 +133,10 @@ const SearchPageContentBase = ({
         {/* 지역 필터 */}
         <div className={regionListClassName}>
           {REGIONS_SEARCH.map((region) => (
-            <button
+            <ChoiceChip
               key={region}
-              type="button"
+              selected={watchedRegions.includes(region)}
+              tone="plain"
               onClick={() => {
                 const currentRegions = watch("regions") || [];
                 const newRegions = currentRegions.includes(region)
@@ -142,15 +144,10 @@ const SearchPageContentBase = ({
                   : [...currentRegions, region];
                 setValue("regions", newRegions, { shouldValidate: true });
               }}
-              className={clsx(
-                "min-w-fit whitespace-nowrap rounded-full border border-k-50 px-4 py-2 transition-colors",
-                watchedRegions.includes(region)
-                  ? "border-primary bg-primary-100 text-primary-900"
-                  : "bg-k-50 text-k-300",
-              )}
+              className="min-w-fit"
             >
               {region}
-            </button>
+            </ChoiceChip>
           ))}
         </div>
 
@@ -160,7 +157,7 @@ const SearchPageContentBase = ({
             name="languageTestType"
             control={control}
             render={({ field }) => (
-              <CustomDropdown
+              <FilterDropdown
                 value={field.value ?? ""}
                 onChange={field.onChange}
                 placeholder="어학"
@@ -181,7 +178,7 @@ const SearchPageContentBase = ({
                 name={name}
                 control={control}
                 render={({ field }) => (
-                  <CustomDropdown
+                  <FilterDropdown
                     placeholderIcon={<IconLocationGray />}
                     placeholderSelect="나라"
                     value={field.value ?? ""}

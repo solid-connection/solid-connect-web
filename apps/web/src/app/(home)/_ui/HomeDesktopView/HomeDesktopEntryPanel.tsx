@@ -1,9 +1,8 @@
 "use client";
 
-import clsx from "clsx";
+import { ChoiceChip } from "@solid-connect/ui/choice-chip";
+import { FilterDropdown } from "@solid-connect/ui/filter-dropdown";
 import Link from "next/link";
-
-import CustomDropdown from "@/components/search/CustomDropdown";
 import UniversityZoneLink from "@/components/ui/UniversityZoneLink";
 import useAuthStore from "@/lib/zustand/useAuthStore";
 import { IconIdCard, IconMagnifyingGlass, IconMuseum, IconPaper } from "@/public/svgs/home";
@@ -118,26 +117,21 @@ const HomeDesktopEntryPanel = () => {
           const isSelected = university.slug === selectedHomeUniversitySlug;
 
           return (
-            <button
+            <ChoiceChip
               key={university.slug}
-              type="button"
+              selected={isSelected}
+              tone="strong"
               onClick={() => setSelectedHomeUniversitySlug(university.slug)}
-              className={clsx(
-                "min-w-0 rounded-full border px-4 py-2 transition-colors typo-medium-3",
-                isSelected
-                  ? "border-primary bg-primary-100 text-primary-900"
-                  : "border-k-100 bg-k-50 text-k-500 hover:border-k-200 hover:bg-k-100",
-              )}
-              aria-pressed={isSelected}
+              className="min-w-0 typo-medium-3"
             >
               {university.shortName}
-            </button>
+            </ChoiceChip>
           );
         })}
       </div>
 
       <div className="grid gap-3">
-        <CustomDropdown
+        <FilterDropdown
           value={languageTestType}
           onChange={setLanguageTestType}
           placeholder="어학"
@@ -148,7 +142,7 @@ const HomeDesktopEntryPanel = () => {
         />
 
         {countryOptionsByIndex.map((countryOptions, index) => (
-          <CustomDropdown
+          <FilterDropdown
             key={index}
             value={countries[index]}
             onChange={(value) => handleCountryChange(index, value)}

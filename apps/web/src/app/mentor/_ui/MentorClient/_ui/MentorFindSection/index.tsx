@@ -1,10 +1,9 @@
 "use client";
 
+import { EmptyCard } from "@solid-connect/ui/empty-card";
+import { ScrollToTop } from "@solid-connect/ui/scroll-to-top";
 import { useGetMentorList } from "@/apis/mentor";
-
 import MentorCard from "@/components/mentor/MentorCard";
-import EmptySdwBCards from "@/components/ui/EmptySdwBCards";
-import FloatingUpBtn from "@/components/ui/FloatingUpBtn";
 import { FilterTab } from "@/types/mentor";
 import useInfinityScroll from "@/utils/useInfinityScroll";
 import { MentorCardListSkeleton } from "../../../MentorPageSkeleton";
@@ -52,7 +51,7 @@ const MentorFindSectionBase = ({ isDesktop }: { isDesktop: boolean }) => {
         {isPending ? (
           <MentorCardListSkeleton />
         ) : mentorList.length === 0 ? (
-          <EmptySdwBCards message="멘토가 없습니다. 필터를 변경해보세요." />
+          <EmptyCard message="멘토가 없습니다. 필터를 변경해보세요." />
         ) : (
           mentorList.map((mentor, index) => (
             <MentorCard
@@ -64,7 +63,7 @@ const MentorFindSectionBase = ({ isDesktop }: { isDesktop: boolean }) => {
         )}
       </div>
 
-      {!isDesktop && <FloatingUpBtn />}
+      {!isDesktop && <ScrollToTop />}
     </section>
   );
 };

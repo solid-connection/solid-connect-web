@@ -1,11 +1,11 @@
 "use client";
 
+import { EmptyCard } from "@solid-connect/ui/empty-card";
 import Link from "next/link";
 import { useState } from "react";
 import { useGetChatRooms } from "@/apis/chat";
 import { useGetApplyMentoringList as useGetMenteeMentoringList } from "@/apis/mentor";
 import MentorChatCard from "@/components/mentor/MentorChatCard";
-import EmptyMentorChatCards from "@/components/ui/EmptySdwBCards";
 import TabSelector from "@/components/ui/TabSelector";
 import { IconDirectionRight } from "@/public/svgs/mentor";
 import { VerifyStatus } from "@/types/mentee";
@@ -61,7 +61,7 @@ const MenteeMentoringSectionBase = ({ isDesktop, visibleCount }: MenteeMentoring
       {isCurrentTabPending ? (
         <MentorChatCardsSkeleton />
       ) : currentDataLength === 0 ? (
-        <EmptyMentorChatCards message={emptyMessage} />
+        <EmptyCard message={emptyMessage} />
       ) : null}
 
       <div className={isDesktop ? "grid gap-3" : ""}>

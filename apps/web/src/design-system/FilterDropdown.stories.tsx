@@ -4,7 +4,7 @@ import { useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
 
 const meta = {
-  title: "Common/FilterDropdown",
+  title: "Design System/FilterDropdown",
   component: FilterDropdown,
   args: {
     options: [

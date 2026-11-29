@@ -1,10 +1,9 @@
 "use client";
 
+import { BlockButton } from "@solid-connect/ui/block-button";
+import { Checkbox } from "@solid-connect/ui/checkbox";
 import Link from "next/link";
 import { useState } from "react";
-
-import BlockBtn from "@/components/button/BlockBtn";
-import { Checkbox } from "@/components/ui/Checkbox";
 
 interface SignupPolicyScreenProps {
   toNextStage: () => void;
@@ -58,9 +57,9 @@ const SignupPolicyScreen = ({ toNextStage }: SignupPolicyScreenProps) => {
       </div>
 
       <div className="mt-10 px-5 pb-7">
-        <BlockBtn className={isChecked ? "bg-primary" : "bg-bg-800"} disabled={!isChecked} onClick={toNextStage}>
+        <BlockButton className={isChecked ? "bg-primary" : "bg-bg-800"} disabled={!isChecked} onClick={toNextStage}>
           다음
-        </BlockBtn>
+        </BlockButton>
       </div>
     </div>
   );

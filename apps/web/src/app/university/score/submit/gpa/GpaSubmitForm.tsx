@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { FilterDropdown } from "@solid-connect/ui/filter-dropdown";
 import clsx from "clsx";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -10,7 +11,6 @@ import { usePostGpaScore } from "@/apis/Scores";
 import { getSchoolEmailVerificationPath } from "@/app/my/school-email/_lib/returnTo";
 import { DesktopSubmitLinkTab, MobileSubmitLinkTab } from "@/components/score/SubmitLinkTab";
 import { DesktopSubmitResult, type InfoRowProps, MobileSubmitResult } from "@/components/score/SubmitResult";
-import CustomDropdown from "@/components/search/CustomDropdown";
 import CloudSpinnerPage from "@/components/ui/CloudSpinnerPage";
 import useAuthStore from "@/lib/zustand/useAuthStore";
 import useIsDesktopViewport from "@/utils/useIsDesktopViewport";
@@ -129,7 +129,7 @@ const GpaSubmitForm = () => {
           name="gpaCriteria"
           control={control}
           render={({ field }) => (
-            <CustomDropdown
+            <FilterDropdown
               placeholderSelect=""
               value={field.value}
               onChange={field.onChange}

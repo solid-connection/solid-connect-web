@@ -1,12 +1,12 @@
 "use client";
 
+import { BlockButton } from "@solid-connect/ui/block-button";
+import { FormInput } from "@solid-connect/ui/form-input";
+import { FormLabel } from "@solid-connect/ui/label";
+import { Progress } from "@solid-connect/ui/progress";
 import { useRouter, useSearchParams } from "next/navigation";
 import { type ChangeEvent, type ReactNode, useEffect, useMemo, useState } from "react";
 import { useGetMyInfo, usePostConfirmSchoolEmail, usePostSchoolEmail } from "@/apis/MyPage";
-import BlockBtn from "@/components/button/BlockBtn";
-import { Input } from "@/components/ui/Inputa";
-import { Label } from "@/components/ui/Label";
-import { Progress } from "@/components/ui/Progress";
 import { IconExpRed } from "@/public/svgs/ui";
 import useIsDesktopViewport from "@/utils/useIsDesktopViewport";
 import { getSchoolEmailReturnPath } from "../../_lib/returnTo";
@@ -185,7 +185,7 @@ const DesktopSchoolEmailDoneView = ({ buttonLabel, onReturnClick }: SchoolEmailD
       </h2>
       <p className="mt-3 text-k-500 typo-medium-2">인증된 학교 정보를 기반으로 솔리드 커넥션을 이용할 수 있어요.</p>
       <div className="mt-10 w-full max-w-sm">
-        <BlockBtn onClick={onReturnClick}>{buttonLabel}</BlockBtn>
+        <BlockButton onClick={onReturnClick}>{buttonLabel}</BlockButton>
       </div>
     </section>
   </div>
@@ -206,7 +206,7 @@ const MobileSchoolEmailDoneView = ({ buttonLabel, onReturnClick }: SchoolEmailDo
 
     <div className="fixed bottom-14 left-0 right-0 w-full bg-white">
       <div className="mx-auto mb-[37px] w-full max-w-app px-5">
-        <BlockBtn onClick={onReturnClick}>{buttonLabel}</BlockBtn>
+        <BlockButton onClick={onReturnClick}>{buttonLabel}</BlockButton>
       </div>
     </div>
   </div>
@@ -250,10 +250,10 @@ const SchoolEmailFields = ({
 }: SchoolEmailFormViewProps & { idPrefix: "desktop" | "mobile" }) => (
   <div className="mt-8 flex flex-col gap-5">
     <div>
-      <Label htmlFor={`${idPrefix}SchoolEmail`} className="text-k-900">
+      <FormLabel htmlFor={`${idPrefix}SchoolEmail`} className="text-k-900">
         학교 이메일
-      </Label>
-      <Input
+      </FormLabel>
+      <FormInput
         id={`${idPrefix}SchoolEmail`}
         variant="gray"
         placeholder="ID@example.com"
@@ -271,11 +271,11 @@ const SchoolEmailFields = ({
 
     {step === "code" && (
       <div>
-        <Label htmlFor={`${idPrefix}VerificationCode`} className="text-k-900">
+        <FormLabel htmlFor={`${idPrefix}VerificationCode`} className="text-k-900">
           인증번호
-        </Label>
+        </FormLabel>
         <div className="relative">
-          <Input
+          <FormInput
             id={`${idPrefix}VerificationCode`}
             variant="gray"
             placeholder="인증번호 6자리 입력"
@@ -316,13 +316,13 @@ const SchoolEmailActionButton = ({
   confirmVerificationCode,
 }: SchoolEmailFormViewProps) =>
   step === "email" ? (
-    <BlockBtn onClick={sendVerificationEmail} disabled={!isEmailInputValid || isSendingEmail}>
+    <BlockButton onClick={sendVerificationEmail} disabled={!isEmailInputValid || isSendingEmail}>
       인증번호 보내기
-    </BlockBtn>
+    </BlockButton>
   ) : (
-    <BlockBtn onClick={confirmVerificationCode} disabled={!isCodeInputValid || isTimerExpired || isConfirmingCode}>
+    <BlockButton onClick={confirmVerificationCode} disabled={!isCodeInputValid || isTimerExpired || isConfirmingCode}>
       인증하기
-    </BlockBtn>
+    </BlockButton>
   );
 
 const DesktopSchoolEmailFormView = (props: SchoolEmailFormViewProps) => (

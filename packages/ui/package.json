@@ -80,6 +80,26 @@
     "./select": {
       "types": "./src/select.tsx",
       "default": "./src/select.tsx"
+    },
+    "./choice-chip": {
+      "types": "./src/choice-chip.tsx",
+      "default": "./src/choice-chip.tsx"
+    },
+    "./scroll-to-top": {
+      "types": "./src/scroll-to-top.tsx",
+      "default": "./src/scroll-to-top.tsx"
+    },
+    "./linkify-text": {
+      "types": "./src/linkify-text.tsx",
+      "default": "./src/linkify-text.tsx"
+    },
+    "./university-card-content": {
+      "types": "./src/university-card-content.tsx",
+      "default": "./src/university-card-content.tsx"
+    },
+    "./site-navigation": {
+      "types": "./src/site-navigation.tsx",
+      "default": "./src/site-navigation.tsx"
     }
   },
   "types": "./src/index.ts",
@@ -107,7 +127,8 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^0.479.0",
-    "tailwind-merge": "^3.0.2"
+    "tailwind-merge": "^3.0.2",
+    "linkify-react": "^4.3.2"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.3.11",

@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { FilterDropdown } from "@solid-connect/ui/filter-dropdown";
 import clsx from "clsx";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -9,7 +10,6 @@ import { Controller, type SubmitHandler, useForm } from "react-hook-form";
 import { usePostLanguageTestScore } from "@/apis/Scores";
 import { DesktopSubmitLinkTab, MobileSubmitLinkTab } from "@/components/score/SubmitLinkTab";
 import { DesktopSubmitResult, type InfoRowProps, MobileSubmitResult } from "@/components/score/SubmitResult";
-import CustomDropdown from "@/components/search/CustomDropdown";
 import CloudSpinnerPage from "@/components/ui/CloudSpinnerPage";
 import { formatLanguageTestScoreWithMax, LanguageTestEnum, languageTestScoreInfo } from "@/types/score";
 import useIsDesktopViewport from "@/utils/useIsDesktopViewport";
@@ -112,7 +112,7 @@ const LanguageTestSubmitForm = () => {
           name="testType"
           control={control}
           render={({ field }) => (
-            <CustomDropdown
+            <FilterDropdown
               placeholderSelect=""
               value={field.value}
               onChange={field.onChange}

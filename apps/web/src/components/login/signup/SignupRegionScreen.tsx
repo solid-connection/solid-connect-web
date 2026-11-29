@@ -1,8 +1,8 @@
 "use client";
 
+import { BlockButton } from "@solid-connect/ui/block-button";
 import clsx from "clsx";
 import type { Dispatch, SetStateAction } from "react";
-import BlockBtn from "@/components/button/BlockBtn";
 import { regionList } from "@/constants/regions";
 import { showIconToast } from "@/lib/toast/showIconToast";
 
@@ -54,9 +54,9 @@ const SignupRegionScreenBase = ({
       </div>
 
       <div className={isDesktop ? "mt-8" : "mt-10 px-5 pb-7"}>
-        <BlockBtn disabled={!curRegion} onClick={submit}>
+        <BlockButton disabled={!curRegion} onClick={submit}>
           다음
-        </BlockBtn>
+        </BlockButton>
       </div>
     </div>
   );

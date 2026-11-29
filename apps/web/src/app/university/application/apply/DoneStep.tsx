@@ -1,6 +1,6 @@
+import { BlockButton } from "@solid-connect/ui/block-button";
 import clsx from "clsx";
 import { useRouter } from "next/navigation";
-import BlockBtn from "@/components/button/BlockBtn";
 import Image from "@/components/ui/FallbackImage";
 import ApplicationSectionTitle from "../_components/ApplicationSectionTitle";
 
@@ -23,20 +23,20 @@ const DoneStepBase = ({ isDesktop }: { isDesktop: boolean }) => {
       </div>
 
       <div className={clsx("mt-6 grid w-full gap-3", isDesktop ? "grid-cols-2" : "grid-cols-1")}>
-        <BlockBtn
+        <BlockButton
           onClick={() => {
             router.push("/university/application");
           }}
         >
           지원자 현황 보기
-        </BlockBtn>
-        <BlockBtn
+        </BlockButton>
+        <BlockButton
           onClick={() => {
             router.push("/");
           }}
         >
           홈으로
-        </BlockBtn>
+        </BlockButton>
       </div>
     </div>
   );

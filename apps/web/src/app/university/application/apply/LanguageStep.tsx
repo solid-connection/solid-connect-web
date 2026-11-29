@@ -1,10 +1,10 @@
 "use client";
 
+import { ChoiceTabs } from "@solid-connect/ui/choice-tabs";
 import clsx from "clsx";
 import { useState } from "react";
 import { DesktopScoreCard, MobileScoreCard } from "@/app/university/score/ScoreCard";
 import TextModal from "@/components/modal/TextModal";
-import Tab from "@/components/ui/Tab";
 import { showIconToast } from "@/lib/toast/showIconToast";
 import { formatLanguageTestScoreWithMax, type LanguageTestScore, ScoreSubmitStatus } from "@/types/score";
 import {
@@ -44,7 +44,7 @@ const LanguageStepBase = ({
       <div className={clsx({ "my-5 px-5": !isDesktop })}>
         <ApplicationSectionTitle title="어학 성적 선택" description="지원에 사용할 공인어학 성적을 선택해주세요." />
         <div className={clsx(isDesktop ? "mt-5 max-w-md" : "")}>
-          <Tab choices={["공인어학", "학점"]} choice="공인어학" setChoice={() => {}} />
+          <ChoiceTabs choices={["공인어학", "학점"]} choice="공인어학" setChoice={() => {}} />
         </div>
         <div className={clsx("my-[14px] grid gap-3", isDesktop ? "mb-0 lg:grid-cols-2" : "mb-40 grid-cols-1")}>
           {languageTestScoreList.map((score) => (
