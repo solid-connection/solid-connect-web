@@ -100,3 +100,21 @@ test("공개 대학 상세에서 관심학교를 누르면 로그인 후 같은 
   await favorite.click();
   await expect(favorite).toHaveAttribute("aria-pressed", "false");
 });
+
+test("비밀번호를 변경하면 서버 세션을 종료하고 다시 로그인할 수 있다", async ({ page }) => {
+  await login(page);
+  await page.goto("/my/password");
+  await page.getByPlaceholder("8자리 이상 입력해주세요").fill("LocalTest123!");
+  await page.getByRole("button", { name: "확인", exact: true }).click();
+  await page.getByPlaceholder("영문, 숫자, 특수문자 조합 8자 이상").fill("ChangedTest321!");
+  await page.getByPlaceholder("비밀번호 확인", { exact: true }).fill("ChangedTest321!");
+  await page.getByRole("button", { name: "변경하기", exact: true }).click();
+  await expect(page.getByPlaceholder("이메일", { exact: true })).toBeVisible();
+  expect((await page.context().cookies()).some(({ name }) => name === "refreshToken")).toBe(false);
+  await page.goto("/my");
+  await page.getByPlaceholder("이메일", { exact: true }).fill("student@example.test");
+  await page.getByPlaceholder("비밀번호", { exact: true }).fill("ChangedTest321!");
+  await page.getByRole("button", { name: "로그인", exact: true }).click();
+  await expect(page).toHaveURL("/my");
+  await expect(page.getByText(/테스트 학생/).first()).toBeVisible();
+});

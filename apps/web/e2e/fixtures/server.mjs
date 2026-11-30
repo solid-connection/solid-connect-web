@@ -27,6 +27,7 @@ function reset() {
     reissueStatus: 401,
     profileStatus: 200,
     favoriteIds: [],
+    passwordChanged: false,
     refreshes: 0,
     pendingEchoes: [],
     paused: false,
@@ -100,13 +101,14 @@ const server = createServer(async (req, res) => {
       : /^\/chats\/rooms\/\d+\/read$/.test(path)
         ? "PUT"
         : "GET";
-  const allowedMethods = favorite ? ["POST", "DELETE"] : [expectedMethod];
+  const allowedMethods = favorite ? ["POST", "DELETE"] : path === "/my/password" ? ["PATCH"] : [expectedMethod];
   if (!allowedMethods.includes(req.method)) {
     state.unexpected.push(`${req.method} ${path}`);
     return json({ message: `Expected ${allowedMethods.join(" or ")} ${path}` }, 405);
   }
   const protectedPath =
     path === "/my" ||
+    path === "/my/password" ||
     path.startsWith("/chats/") ||
     path.startsWith("/scores/") ||
     path === "/file/chat" ||
@@ -160,7 +162,8 @@ const server = createServer(async (req, res) => {
   }
   if (path === "/auth/email/sign-in") {
     const credentials = JSON.parse(raw);
-    if (credentials.password !== "LocalTest123!") return json({ message: "이메일 또는 비밀번호를 확인해주세요." }, 401);
+    if (credentials.password !== (state.passwordChanged ? "ChangedTest321!" : "LocalTest123!"))
+      return json({ message: "이메일 또는 비밀번호를 확인해주세요." }, 401);
     state.reissueStatus = 200;
     res.setHeader("Set-Cookie", "refreshToken=fixture-active; Path=/; HttpOnly; SameSite=Lax");
     return json({ accessToken: token });
@@ -175,6 +178,18 @@ const server = createServer(async (req, res) => {
   if (path === "/auth/sign-out") {
     state.reissueStatus = 401;
     res.setHeader("Set-Cookie", "refreshToken=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0");
+    return json({});
+  }
+  if (path === "/my/password") {
+    const input = JSON.parse(raw);
+    if (
+      input.currentPassword !== "LocalTest123!" ||
+      input.newPassword !== "ChangedTest321!" ||
+      input.newPasswordConfirmation !== input.newPassword
+    ) {
+      return json({}, 400);
+    }
+    state.passwordChanged = true;
     return json({});
   }
   if (path === "/my") {
