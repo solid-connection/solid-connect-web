@@ -33,7 +33,7 @@ interface UniversityBtnsProps {
 const UniversityBtns = ({ universityId }: UniversityBtnsProps) => {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
-  const initialized = useAuthStore((state) => state.isInitialized);
+  const sessionBusy = useAuthStore((state) => !state.isInitialized || state.isLoading);
   const [isShareActive, setIsShareActive] = useState(false);
   const favorites = useGetWishList(isAuthenticated);
   const addWish = usePostAddWish();
@@ -47,6 +47,7 @@ const UniversityBtns = ({ universityId }: UniversityBtnsProps) => {
   }
 
   async function toggleFavorite() {
+    if (useAuthStore.getState().isLoading) return;
     if (useAuthStore.getState().refreshStatus === "retryable") {
       await initializeSession();
       if (useAuthStore.getState().refreshStatus === "retryable") {
@@ -58,13 +59,13 @@ const UniversityBtns = ({ universityId }: UniversityBtnsProps) => {
       goToLogin();
       return;
     }
-    const list = favorites.data ?? (await favorites.refetch()).data;
+    const latest = favorites.isError || !favorites.data ? await favorites.refetch() : favorites;
     if (!useAuthStore.getState().isAuthenticated) {
       goToLogin();
       return;
     }
-    if (!list) return;
-    const removing = list.some((university) => university.id === universityId);
+    if (latest.isError || !latest.data) return;
+    const removing = latest.data.some((university) => university.id === universityId);
     const mutation = removing ? deleteWish : addWish;
     mutation.mutate(universityId, {
       onSuccess: () => showIconToast("univ", removing ? "관심학교가 해제되었습니다" : "관심학교에 추가되었습니다"),
@@ -92,7 +93,7 @@ const UniversityBtns = ({ universityId }: UniversityBtnsProps) => {
         type="button"
         aria-label="관심학교"
         aria-pressed={isLiked}
-        disabled={!initialized || favorites.isFetching || addWish.isPending || deleteWish.isPending}
+        disabled={sessionBusy || favorites.isFetching || addWish.isPending || deleteWish.isPending}
         onClick={toggleFavorite}
         className="rounded-full border border-white/80 bg-magic-university-action-glass p-3 text-magic-university-action drop-shadow-magic-university-action backdrop-blur-[2px] transition-transform duration-200 ease-in-out hover:scale-110 focus:outline-none focus:ring-2 focus:ring-white/50 active:scale-95"
       >

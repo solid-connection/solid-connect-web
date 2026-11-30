@@ -24,6 +24,7 @@ const UniversityListCsrFallback = ({ homeUniversityId, homeUniversitySlug }: Uni
     isPending,
     isError,
   } = useQuery<SearchTextResponse, Error, ListUniversity[]>({
+    meta: { sessionIndependent: true },
     queryKey: [QueryKeys.universities.searchText, { homeUniversityId }],
     queryFn: () => universitiesApi.getSearchText({ value: "", homeUniversityId }),
     select: (data) => data.univApplyInfoPreviews,

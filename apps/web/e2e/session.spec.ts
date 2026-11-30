@@ -118,3 +118,39 @@ test("비밀번호를 변경하면 서버 세션을 종료하고 다시 로그�
   await expect(page).toHaveURL("/my");
   await expect(page.getByText(/테스트 학생/).first()).toBeVisible();
 });
+
+test("대학 상세에서 세션을 복구하는 동안 중복 클릭을 막고 관심 목록 조회가 실패하면 변경을 보류한다", async ({
+  page,
+  request,
+}) => {
+  const loginResponse = await page.request.post("/api/session/email/sign-in", {
+    data: { email: "student@example.test", password: "LocalTest123!" },
+  });
+  expect(loginResponse.ok()).toBe(true);
+  let restores = 0;
+  let releaseRefresh!: () => void;
+  const refresh = new Promise<void>((resolve) => {
+    releaseRefresh = resolve;
+  });
+  await page.route("**/api/session/restore", async (route) => {
+    if (++restores === 1) return route.fulfill({ status: 503 });
+    await refresh;
+    await route.continue();
+  });
+  let failList = true;
+  await page.route("**/univ-apply-infos/like", async (route) => {
+    if (failList) return route.fulfill({ status: 503, json: { message: "관심학교 조회 실패" } });
+    await route.continue();
+  });
+  await page.goto("/university/inha/1");
+  const favorite = page.getByRole("button", { name: "관심학교", exact: true });
+  await favorite.click();
+  await expect(favorite).toBeDisabled();
+  releaseRefresh();
+  await expect(favorite).toBeEnabled();
+  await expect(page).toHaveURL("/university/inha/1");
+  expect((await (await request.get(apiURL + "/__state")).json()).favoriteIds).toEqual([]);
+  failList = false;
+  await favorite.click();
+  await expect(favorite).toHaveAttribute("aria-pressed", "true");
+});

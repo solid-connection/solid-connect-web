@@ -1,3 +1,5 @@
+import { AuthenticationRequiredError } from "@solid-connect/auth/client";
+import { getPageAccess } from "@solid-connect/auth/routes";
 import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
 import type { AxiosError } from "axios";
 import { showIconToast } from "@/lib/toast/showIconToast";
@@ -34,8 +36,12 @@ const queryClient = new QueryClient({
       const axiosError = error as AxiosError<ErrorResponse>;
       const status = axiosError?.response?.status;
 
-      // 인증 오류는 인터셉터 리다이렉트 토스트에서만 처리
-      if (isUnauthorized(status)) return;
+      if (isUnauthorized(status) || error instanceof AuthenticationRequiredError) {
+        if (typeof window !== "undefined" && getPageAccess(window.location.pathname) === "public") {
+          showIconToast("logo", "로그인이 필요한 작업이에요. 다시 로그인해주세요.");
+        }
+        return;
+      }
 
       const errorMessage = resolveErrorMessage(axiosError);
       showIconToast("logo", errorMessage);

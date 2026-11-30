@@ -19,7 +19,7 @@ const useGetUniversityDetail = (universityInfoForApplyId: number) => {
     queryFn: () => universitiesApi.getUniversityDetail({ univApplyInfoId: universityInfoForApplyId }),
     enabled: !!universityInfoForApplyId,
     select: (data) => data as unknown as University,
-    meta: SKIP_GLOBAL_ERROR_TOAST_META,
+    meta: { ...SKIP_GLOBAL_ERROR_TOAST_META, sessionIndependent: true },
   });
 };
 

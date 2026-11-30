@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { QueryClient } from "@tanstack/react-query";
 import { AxiosError, type InternalAxiosRequestConfig } from "axios";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import queryClient from "@/lib/react-query/queryClient";
@@ -203,5 +204,13 @@ it.each([401, 403])("clears identity and chat cache on refresh denial (%s)", asy
   vi.mocked(queryClient.removeQueries).mockClear();
   await expect(getValidAccessToken()).resolves.toBeNull();
   expect(useAuthStore.getState()).toMatchObject({ accessToken: null, isAuthenticated: false, refreshStatus: "failed" });
-  expect(queryClient.removeQueries).toHaveBeenCalledWith();
+  expect(queryClient.removeQueries).toHaveBeenCalledWith({ predicate: expect.any(Function) });
+  const cache = new QueryClient();
+  await cache.fetchQuery({ queryKey: ["universities"], queryFn: () => [1], meta: { sessionIndependent: true } });
+  cache.setQueryData(["chat"], "private");
+  const [filter] = vi.mocked(queryClient.removeQueries).mock.lastCall!;
+  cache.removeQueries(filter);
+  expect(cache.getQueryData(["universities"])).toEqual([1]);
+  expect(cache.getQueryData(["chat"])).toBeUndefined();
+  cache.clear();
 });

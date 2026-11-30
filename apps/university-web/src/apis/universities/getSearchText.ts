@@ -36,6 +36,7 @@ const useUniversitySearch = (
     isError,
     error,
   } = useQuery<SearchTextResponse, AxiosError, ListUniversityWithHome[]>({
+    meta: { sessionIndependent: true },
     queryKey: [QueryKeys.universities.searchText, options],
     queryFn: () => universitiesApi.getSearchText({ value: "", ...options }),
     staleTime: Infinity,

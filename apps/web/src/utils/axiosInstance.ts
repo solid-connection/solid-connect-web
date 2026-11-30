@@ -7,5 +7,5 @@ export { AuthenticationChangedError, AuthenticationRequiredError, convertToBeare
 export const { axiosInstance, publicAxiosInstance, getValidAccessToken, refreshAccessToken, initializeSession } =
   createSessionClient({
     postReissueToken: (restore) => postReissueToken(restore),
-    clearQueries: () => queryClient.removeQueries(),
+    clearQueries: () => queryClient.removeQueries({ predicate: (query) => !query.meta?.sessionIndependent }),
   });
