@@ -2,12 +2,12 @@ import Link from "next/link";
 import Image from "@/components/ui/FallbackImage";
 import CheveronRightFilled from "@/components/ui/icon/ChevronRightFilled";
 import { getHomeUniversitySlugByName } from "@/constants/university";
-import type { ListUniversity } from "@/types/university";
+import type { UniversityListRow } from "@/types/university";
 import { normalizeImageUrlToUploadCdn } from "@/utils/cdnUrl";
 import shortenLanguageTestName from "@/utils/universityUtils";
 
 type UniversityCardProps = {
-  university: ListUniversity;
+  university: UniversityListRow;
   showCapacity?: boolean;
   linkPrefix?: string;
 };

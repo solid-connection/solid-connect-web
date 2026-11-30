@@ -1,11 +1,8 @@
-import Link from "next/link";
-
 import Image from "@/components/ui/FallbackImage";
 import UniversityZoneLink from "@/components/ui/UniversityZoneLink";
 import { getHomeUniversitySlugByName, HOME_UNIVERSITY_LIST } from "@/constants/university";
-import { IconLoveLetter, IconRightArrow } from "@/public/svgs/home";
+import { IconRightArrow } from "@/public/svgs/home";
 import { IconDirectionRight } from "@/public/svgs/mentor";
-import type { News } from "@/types/news";
 import type { ListUniversity } from "@/types/university";
 import { normalizeImageUrlToUploadCdn } from "@/utils/cdnUrl";
 import type { HomeDesktopData } from "./_utils/getHomeDesktopData";
@@ -62,81 +59,40 @@ export const DesktopSchoolCounts = ({
     </div>
   </section>
 );
-export const DesktopSchoolListAndNews = ({
-  previewUniversities,
-  newsList,
-}: Pick<HomeDesktopData, "previewUniversities"> & { newsList: News[] }) => (
-  <>
-    <section>
-      <SectionHeader title="전체 학교 리스트" />
-      {previewUniversities.length === 0 && <p className="py-6 text-k-600 typo-regular-2">등록된 파견학교가 없어요.</p>}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        {previewUniversities.map((university) => (
-          <UniversityZoneLink
-            key={university.id}
-            href={getUniversityHref(university)}
-            className="flex min-w-0 items-center gap-4 rounded-lg border border-k-100 bg-white p-4 transition-colors hover:border-k-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
-          >
-            <Image
-              className="h-14 w-14 shrink-0 rounded-full border border-k-50 object-cover"
-              src={normalizeImageUrlToUploadCdn(university.logoImageUrl)}
-              width={56}
-              height={56}
-              alt={`${university.koreanName} 로고`}
-              fallbackSrc="/svgs/placeholders/university-logo-placeholder.svg"
-            />
-            <div className="min-w-0 flex-1">
-              <h3 className="line-clamp-2 text-k-900 typo-bold-5" title={university.koreanName}>
-                {university.koreanName}
-              </h3>
-              <p className="mt-1 truncate text-k-500 typo-medium-5">
-                {university.country} · {university.region}
-              </p>
-              <p className="mt-2 text-primary typo-sb-11">모집 {university.studentCapacity}명</p>
-            </div>
-          </UniversityZoneLink>
-        ))}
-      </div>
-    </section>
-
-    <section className="pb-8">
-      <div className="mb-4 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <h2 className="text-k-900 typo-bold-4">솔커에서 맛보는 소식</h2>
-          <IconLoveLetter />
-        </div>
-      </div>
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        {newsList.length === 0 && <p className="py-6 text-k-600 typo-regular-2">등록된 소식이 없어요.</p>}
-        {newsList.map((news) => (
-          <Link
-            key={news.id}
-            href={news.url}
-            target="_blank"
-            rel="noreferrer"
-            className="overflow-hidden rounded-lg border border-k-100 bg-white transition-colors hover:border-k-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
-          >
-            <div className="relative h-36 w-full overflow-hidden bg-k-100">
-              <Image
-                loading="lazy"
-                className="object-cover"
-                src={news.imageUrl}
-                cdnHostType="default"
-                alt={news.title}
-                fill
-                sizes="(max-width: 1535px) 50vw, 33vw"
-              />
-            </div>
-            <div className="p-4">
-              <h3 className="line-clamp-2 text-k-900 typo-bold-5">{news.title}</h3>
-              <p className="mt-2 line-clamp-2 text-k-500 typo-medium-4">{news.description}</p>
-            </div>
-          </Link>
-        ))}
-      </div>
-    </section>
-  </>
+export const DesktopSchoolList = ({ previewUniversities }: Pick<HomeDesktopData, "previewUniversities">) => (
+  <section>
+    <SectionHeader title="전체 학교 리스트" />
+    {previewUniversities.length === 0 && <p className="py-6 text-k-600 typo-regular-2">등록된 파견학교가 없어요.</p>}
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      {previewUniversities.map((university) => (
+        <UniversityZoneLink
+          key={university.id}
+          href={getUniversityHref(university)}
+          className="flex min-w-0 items-center gap-4 rounded-lg border border-k-100 bg-white p-4 transition-colors hover:border-k-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+        >
+          <Image
+            className="h-14 w-14 shrink-0 rounded-full border border-k-50 object-cover"
+            src={normalizeImageUrlToUploadCdn(university.logoImageUrl)}
+            width={56}
+            height={56}
+            alt={`${university.koreanName} 로고`}
+            fallbackSrc="/svgs/placeholders/university-logo-placeholder.svg"
+          />
+          <div className="min-w-0 flex-1">
+            <h3 className="line-clamp-2 text-k-900 typo-bold-5" title={university.koreanName}>
+              {university.koreanName}
+            </h3>
+            <p className="mt-1 truncate text-k-500 typo-medium-5">
+              {university.country} · {university.region}
+            </p>
+            <p className="mt-2 text-primary typo-sb-11">모집 {university.studentCapacity}명</p>
+          </div>
+        </UniversityZoneLink>
+      ))}
+    </div>
+  </section>
 );
+
 const SectionHeader = ({ title }: { title: string }) => {
   return (
     <div className="mb-4 flex items-center justify-between gap-4">
