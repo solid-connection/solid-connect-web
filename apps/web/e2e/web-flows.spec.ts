@@ -46,11 +46,27 @@ test("비회원 채팅은 로그인으로 이동하고 채팅 API를 호출하�
 });
 
 test("커뮤니티에서 글쓰기를 누르면 로그인 후 원래 작성 화면으로 돌아온다", async ({ page }) => {
+  let finishRestore!: () => void;
+  const restoring = new Promise<void>((resolve) => {
+    finishRestore = resolve;
+  });
+  await page.route(
+    "**/api/session/restore",
+    async (route) => {
+      await restoring;
+      await route.continue();
+    },
+    { times: 1 },
+  );
   await page.goto("/community");
   await expect(page).toHaveURL("/community/FREE");
   await expect(page.getByText("교환학생 준비 질문", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "글쓰기", exact: true }).click();
-  await expect(page).toHaveURL(/\/login\?redirect=/);
+  try {
+    await page.getByRole("link", { name: "글쓰기", exact: true }).click();
+    await expect(page).toHaveURL(/\/login\?redirect=/);
+  } finally {
+    finishRestore();
+  }
   await page.getByPlaceholder("이메일", { exact: true }).fill("student@example.test");
   await page.getByPlaceholder("비밀번호", { exact: true }).fill("LocalTest123!");
   await page.getByRole("button", { name: "로그인", exact: true }).click();
