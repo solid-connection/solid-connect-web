@@ -1,3 +1,4 @@
+import { announceAccountChange } from "@solid-connect/auth/store";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { AxiosError } from "axios";
 
@@ -14,8 +15,8 @@ const usePostLogout = () => {
   return useMutation<SignOutResponse, AxiosError, void>({
     mutationFn: () => authApi.postSignOut(),
     onSuccess: () => {
-      // Zustand persist가 자동으로 localStorage에서 제거
       clearAccessToken();
+      announceAccountChange();
       queryClient.clear();
       // 로그아웃 후 홈으로 리다이렉트
       window.location.href = "/";

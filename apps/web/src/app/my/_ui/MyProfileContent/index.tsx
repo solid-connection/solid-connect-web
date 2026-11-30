@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { type ReactNode, useEffect } from "react";
+import type { ReactNode } from "react";
 import { useDeleteUserAccount, usePostLogout } from "@/apis/Auth";
 import { useGetMyInfo } from "@/apis/MyPage";
 import CloudSpinnerPage from "@/components/ui/CloudSpinnerPage";
@@ -21,7 +20,6 @@ import {
   IconUniversity,
 } from "@/public/svgs/my";
 import { UserRole } from "@/types/mentor";
-import { LOGIN_REQUIRED_MESSAGE } from "@/utils/authRedirect";
 import { openKakaoOpenChat } from "@/utils/openKakaoOpenChat";
 import useIsDesktopViewport from "@/utils/useIsDesktopViewport";
 
@@ -42,7 +40,6 @@ type MyProfileViewProps = {
 };
 
 const MyProfileContent = () => {
-  const router = useRouter();
   const isInitialized = useAuthStore((state) => state.isInitialized);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const shouldFetchProfile = isInitialized && isAuthenticated;
@@ -51,14 +48,6 @@ const MyProfileContent = () => {
   const { mutate: postLogout } = usePostLogout();
   const clientRole = useAuthStore((state) => state.clientRole);
   const isDesktop = useIsDesktopViewport();
-
-  useEffect(() => {
-    if (!isInitialized || isAuthenticated) return;
-
-    // SPA 이동이라 토스트가 로그인 페이지까지 유지된다.
-    showIconToast("logo", LOGIN_REQUIRED_MESSAGE);
-    router.replace("/login");
-  }, [isInitialized, isAuthenticated, router]);
 
   if (isError) {
     return (

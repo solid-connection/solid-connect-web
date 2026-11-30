@@ -1,12 +1,11 @@
+import { announceAccountChange } from "@solid-connect/auth/store";
 import { useMutation } from "@tanstack/react-query";
-
 import type { AxiosError } from "axios";
-import { useRouter } from "next/navigation";
 import { SKIP_GLOBAL_ERROR_TOAST_META } from "@/lib/react-query/errorToastMeta";
+import { setPendingToast } from "@/lib/toast/pendingToast";
 import { showIconToast } from "@/lib/toast/showIconToast";
 import useAuthStore from "@/lib/zustand/useAuthStore";
-import { getCommunityRedirectOrFallback } from "@/utils/authRedirect";
-import { type AuthRedirectOptions, authApi, type EmailLoginRequest, type EmailLoginResponse } from "./api";
+import { authApi, type EmailLoginRequest, type EmailLoginResponse } from "./api";
 
 const EMAIL_LOGIN_FAILURE_MESSAGE = "이메일 또는 비밀번호를 확인해주세요.";
 const EMAIL_LOGIN_REQUEST_FAILURE_MESSAGE = "로그인에 실패했습니다. 잠시 후 다시 시도해주세요.";
@@ -32,9 +31,8 @@ const getEmailLoginErrorMessage = (error: AxiosError<EmailLoginErrorResponse>) =
 /**
  * @description 이메일 로그인을 위한 useMutation 커스텀 훅
  */
-const usePostEmailAuth = ({ redirectPath }: AuthRedirectOptions = {}) => {
+const usePostEmailAuth = () => {
   const { setAccessToken } = useAuthStore();
-  const router = useRouter();
 
   return useMutation<EmailLoginResponse, AxiosError<EmailLoginErrorResponse>, EmailLoginRequest>({
     mutationFn: (data) => authApi.postEmailLogin(data),
@@ -44,17 +42,10 @@ const usePostEmailAuth = ({ redirectPath }: AuthRedirectOptions = {}) => {
     onSuccess: (data) => {
       const { accessToken } = data;
 
-      // Zustand persist가 자동으로 localStorage에 저장
-      // refreshToken은 서버에서 HTTP-only 쿠키로 자동 설정됨
       setAccessToken(accessToken);
+      announceAccountChange();
 
-      showIconToast("logo", "로그인에 성공했습니다.");
-
-      // Zustand persist middleware가 localStorage에 저장할 시간을 보장
-      // 토큰 저장 후 리다이렉트하여 타이밍 이슈 방지
-      setTimeout(() => {
-        router.push(getCommunityRedirectOrFallback(redirectPath));
-      }, 100);
+      setPendingToast("logo", "로그인에 성공했습니다.");
     },
     onError: (error) => {
       const message = getEmailLoginErrorMessage(error);

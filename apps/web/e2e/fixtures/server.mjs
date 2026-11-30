@@ -23,7 +23,9 @@ function reset() {
   sockets.clear();
   state = {
     activeToken: token,
+    accessExpiry: 4102444800,
     reissueStatus: 401,
+    profileStatus: 200,
     refreshes: 0,
     pendingEchoes: [],
     paused: false,
@@ -70,7 +72,9 @@ function broadcast(room, message) {
 }
 reset();
 const server = createServer(async (req, res) => {
-  res.setHeader("Access-Control-Allow-Origin", "http://127.0.0.1:43181");
+  if (["http://127.0.0.1:43181", "http://127.0.0.1:43182"].includes(req.headers.origin)) {
+    res.setHeader("Access-Control-Allow-Origin", req.headers.origin);
+  }
   res.setHeader("Access-Control-Allow-Credentials", "true");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type,Authorization");
   res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,PATCH,DELETE,OPTIONS");
@@ -126,6 +130,8 @@ const server = createServer(async (req, res) => {
         broadcast(room, message);
       }
     }
+    if ("accessExpiry" in control) state.accessExpiry = control.accessExpiry;
+    if ("profileStatus" in control) state.profileStatus = control.profileStatus;
     if ("reissueStatus" in control) state.reissueStatus = control.reissueStatus;
     for (const key of ["paused", "failRooms", "failHistory", "failUpload", "denied", "echo"]) {
       if (key in control) state[key] = control[key];
@@ -140,19 +146,35 @@ const server = createServer(async (req, res) => {
     res.end(png);
     return;
   }
+  if (path === "/auth/kakao" || path === "/auth/apple") {
+    const { code } = JSON.parse(raw);
+    if (code === "new-member") return json({ isRegistered: false, signUpToken: "signup-fixture" });
+    if (code !== "existing-member") return json({}, 401);
+    state.reissueStatus = 200;
+    res.setHeader("Set-Cookie", "refreshToken=fixture-active; Path=/; HttpOnly; SameSite=Lax");
+    return json({ isRegistered: true, accessToken: state.activeToken });
+  }
   if (path === "/auth/email/sign-in") {
     const credentials = JSON.parse(raw);
     if (credentials.password !== "LocalTest123!") return json({ message: "이메일 또는 비밀번호를 확인해주세요." }, 401);
-    return json({ accessToken: token, refreshToken: "fixture-only" });
+    state.reissueStatus = 200;
+    res.setHeader("Set-Cookie", "refreshToken=fixture-active; Path=/; HttpOnly; SameSite=Lax");
+    return json({ accessToken: token });
   }
   if (path === "/auth/reissue") {
     state.refreshes++;
+    if (!req.headers.cookie?.split("; ").includes("refreshToken=fixture-active")) return json({}, 401);
     if (state.reissueStatus !== 200) return json({ message: "fixture refresh unavailable" }, state.reissueStatus);
-    state.activeToken = `${Buffer.from('{"alg":"none"}').toString("base64url")}.${Buffer.from(JSON.stringify({ sub: "101", role: "MENTEE", home_university: "1", exp: 7258118400 })).toString("base64url")}.refreshed`;
+    state.activeToken = `${Buffer.from('{"alg":"none"}').toString("base64url")}.${Buffer.from(JSON.stringify({ sub: "101", role: "MENTEE", home_university: "1", exp: state.accessExpiry })).toString("base64url")}.refreshed`;
     return json({ accessToken: state.activeToken });
   }
-  if (path === "/auth/sign-out") return json({});
+  if (path === "/auth/sign-out") {
+    state.reissueStatus = 401;
+    res.setHeader("Set-Cookie", "refreshToken=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0");
+    return json({});
+  }
   if (path === "/my") {
+    if (state.profileStatus !== 200) return json({}, state.profileStatus);
     if (!req.headers.authorization) return json({}, 401);
     return json({
       role: "MENTEE",

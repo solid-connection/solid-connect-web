@@ -203,5 +203,5 @@ it.each([401, 403])("clears identity and chat cache on refresh denial (%s)", asy
   vi.mocked(queryClient.removeQueries).mockClear();
   await expect(getValidAccessToken()).resolves.toBeNull();
   expect(useAuthStore.getState()).toMatchObject({ accessToken: null, isAuthenticated: false, refreshStatus: "failed" });
-  expect(queryClient.removeQueries).toHaveBeenCalledWith({ queryKey: ["chat"] });
+  expect(queryClient.removeQueries).toHaveBeenCalledWith();
 });

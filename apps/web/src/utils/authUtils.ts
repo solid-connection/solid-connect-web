@@ -1,6 +1,6 @@
 import { showIconToast } from "@/lib/toast/showIconToast";
 import type { appleOAuth2CodeResponse } from "@/types/auth";
-import { AUTH_REDIRECT_PARAM, getSafeCommunityRedirectPath } from "./authRedirect";
+import { AUTH_REDIRECT_PARAM, getReturnPath } from "./authRedirect";
 
 export const authProviderName = (provider: "KAKAO" | "APPLE" | "EMAIL"): string => {
   if (provider === "KAKAO") {
@@ -16,7 +16,7 @@ export const authProviderName = (provider: "KAKAO" | "APPLE" | "EMAIL"): string 
 
 export const kakaoLogin = (redirectPath?: string) => {
   if (window.Kakao?.Auth) {
-    const safeRedirectPath = getSafeCommunityRedirectPath(redirectPath);
+    const safeRedirectPath = getReturnPath(redirectPath);
 
     window.Kakao.Auth.authorize({
       redirectUri: `${process.env.NEXT_PUBLIC_WEB_URL}/login/kakao/callback`,
@@ -33,7 +33,7 @@ export const appleLogin = async (redirectPath?: string) => {
     return;
   }
 
-  const safeRedirectPath = getSafeCommunityRedirectPath(redirectPath);
+  const safeRedirectPath = getReturnPath(redirectPath);
 
   window.AppleID.auth.init({
     clientId: process.env.NEXT_PUBLIC_APPLE_CLIENT_ID,

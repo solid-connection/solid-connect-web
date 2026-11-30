@@ -1,20 +1,18 @@
 "use client";
 
+import { announceAccountChange } from "@solid-connect/auth/store";
 import { Progress } from "@solid-connect/ui/progress";
 import { useRouter, useSearchParams } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
 import { usePostSignUp } from "@/apis/Auth";
 import { useUploadProfileImagePublic } from "@/apis/image-upload";
+import { setPendingToast } from "@/lib/toast/pendingToast";
 import { showIconToast } from "@/lib/toast/showIconToast";
 import useAuthStore from "@/lib/zustand/useAuthStore";
 
 import type { PreparationStatus, SignUpRequest } from "@/types/auth";
 import type { RegionKo } from "@/types/university";
-import {
-  AUTH_REDIRECT_PARAM,
-  getCommunityRedirectOrFallback,
-  getSafeCommunityRedirectPath,
-} from "@/utils/authRedirect";
+import { AUTH_REDIRECT_PARAM, buildLoginPathWithRedirect, getReturnPath } from "@/utils/authRedirect";
 import useIsDesktopViewport from "@/utils/useIsDesktopViewport";
 import { DesktopSignupPolicyScreen, MobileSignupPolicyScreen } from "./SignupPolicyScreen";
 import { DesktopSignupPrepareScreen, MobileSignupPrepareScreen } from "./SignupPrepareScreen";
@@ -32,7 +30,7 @@ const SignupSurvey = ({ baseNickname, baseEmail, baseProfileImageUrl }: SignupSu
   const searchParams = useSearchParams();
 
   const signUpToken = searchParams?.get("token");
-  const redirectPath = getSafeCommunityRedirectPath(searchParams?.get(AUTH_REDIRECT_PARAM)) ?? undefined;
+  const redirectPath = getReturnPath(searchParams?.get(AUTH_REDIRECT_PARAM)) ?? undefined;
   const { setAccessToken } = useAuthStore();
   const isDesktop = useIsDesktopViewport();
   const [curStage, setCurStage] = useState<number>(1);
@@ -51,9 +49,9 @@ const SignupSurvey = ({ baseNickname, baseEmail, baseProfileImageUrl }: SignupSu
 
   useEffect(() => {
     if (!signUpToken) {
-      router.replace("/login");
+      router.replace(buildLoginPathWithRedirect(redirectPath));
     }
-  }, [signUpToken, router]);
+  }, [signUpToken, redirectPath, router]);
 
   useEffect(() => {
     setCurProgress(((curStage - 1) / 3) * 100);
@@ -97,11 +95,8 @@ const SignupSurvey = ({ baseNickname, baseEmail, baseProfileImageUrl }: SignupSu
       signUpMutation.mutate(registerRequest, {
         onSuccess: (data) => {
           setAccessToken(data.accessToken);
-          showIconToast("logo", "회원가입이 완료되었습니다.");
-
-          setTimeout(() => {
-            router.push(getCommunityRedirectOrFallback(redirectPath));
-          }, 100);
+          announceAccountChange();
+          setPendingToast("logo", "회원가입이 완료되었습니다.");
         },
       });
     } catch (err: unknown) {

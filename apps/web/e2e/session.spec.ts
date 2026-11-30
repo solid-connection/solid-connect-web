@@ -1,0 +1,77 @@
+import { apiURL, expect, login, test } from "./fixtures/test";
+
+test("보호 주소는 첫 응답부터 로그인으로 이동하고 쿼리를 복원한다", async ({ page, request }) => {
+  const destination = "/my?tab=profile";
+  const response = await request.get(destination, { maxRedirects: 0 });
+  expect(response.status()).toBe(307);
+  expect(new URL(response.headers().location, response.url()).searchParams.get("redirect")).toBe(destination);
+  await page.goto(destination);
+  await page.getByPlaceholder("이메일", { exact: true }).fill("student@example.test");
+  await page.getByPlaceholder("비밀번호", { exact: true }).fill("LocalTest123!");
+  await page.getByRole("button", { name: "로그인", exact: true }).click();
+  await expect(page).toHaveURL(destination);
+  await expect(page.getByText(/테스트 학생/).first()).toBeVisible();
+  expect(await page.evaluate(() => document.cookie)).not.toContain("fixture-active");
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await expect(page.getByText(/테스트 학생/).first()).toBeVisible();
+  const guestPage = await page.request.get("/login?redirect=%2Fmy", { maxRedirects: 0 });
+  expect(guestPage.status()).toBe(307);
+  expect(new URL(guestPage.headers().location, guestPage.url()).pathname).toBe("/my");
+});
+
+test("세션 확인의 일시 장애는 주소를 유지하고 재시도하면 복구된다", async ({ page, request }) => {
+  await login(page);
+  await request.post(apiURL + "/__control", { data: { reissueStatus: 503 } });
+  await page.goto("/my");
+  await expect(page.getByRole("button", { name: "다시 확인" })).toBeVisible();
+  await expect(page).toHaveURL("/my");
+  await request.post(apiURL + "/__control", { data: { reissueStatus: 200 } });
+  await page.getByRole("button", { name: "다시 확인" }).click();
+  await expect(page.getByText(/테스트 학생/).first()).toBeVisible();
+});
+
+test("폐기된 쿠키는 로그인 화면에 머물고 공개 페이지를 계속 볼 수 있다", async ({ page, request }) => {
+  await login(page);
+  await request.post(apiURL + "/__control", { data: { reissueStatus: 401 } });
+  await page.goto("/my");
+  await expect(page.getByPlaceholder("이메일", { exact: true })).toBeVisible();
+  expect(new URL(page.url()).searchParams.get("redirect")).toBe("/my");
+  await page.reload();
+  await expect(page.getByPlaceholder("이메일", { exact: true })).toBeVisible();
+  await page.goto("/community/FREE");
+  await expect(page.getByText("교환학생 준비 질문", { exact: true })).toBeVisible();
+});
+
+test("정상 쿠키라도 API가 재시도까지 거절하면 로그인 화면에서 멈춘다", async ({ page, request }) => {
+  await login(page);
+  await request.post(apiURL + "/__control", { data: { profileStatus: 401 } });
+  await page.goto("/my");
+  await expect(page.getByPlaceholder("이메일", { exact: true })).toBeVisible();
+  expect(new URL(page.url()).searchParams.get("reauth")).toBe("1");
+  await page.reload();
+  await expect(page.getByPlaceholder("이메일", { exact: true })).toBeVisible();
+});
+
+test("로그아웃하면 다른 탭에서 열어둔 보호 페이지도 닫힌다", async ({ page, context }) => {
+  await login(page);
+  await page.goto("/my");
+  const other = await context.newPage();
+  try {
+    await other.goto("/my");
+    await expect(other.getByText(/테스트 학생/).first()).toBeVisible();
+    await page.getByRole("button", { name: "로그아웃", exact: true }).click();
+    await expect(other.getByPlaceholder("이메일", { exact: true })).toBeVisible();
+  } finally {
+    await other.close();
+  }
+});
+
+test("카카오 기존 회원은 원래 화면으로 돌아가고 Apple 신규 회원은 가입 뒤의 목적지를 유지한다", async ({ page }) => {
+  await page.goto("/login/apple/callback?code=new-member&redirect=%2Fmy");
+  await expect(page).toHaveURL(/\/sign-up\?/);
+  expect(new URL(page.url()).searchParams.get("redirect")).toBe("/my");
+  await page.goto("/login/kakao/callback?code=existing-member&state=%2Fmy");
+  await expect(page).toHaveURL("/my");
+  await expect(page.getByText(/테스트 학생/).first()).toBeVisible();
+});
