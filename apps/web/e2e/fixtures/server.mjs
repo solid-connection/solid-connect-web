@@ -26,6 +26,7 @@ function reset() {
     accessExpiry: 4102444800,
     reissueStatus: 401,
     profileStatus: 200,
+    favoriteIds: [],
     refreshes: 0,
     pendingEchoes: [],
     paused: false,
@@ -92,21 +93,24 @@ const server = createServer(async (req, res) => {
     res.writeHead(status, { "Content-Type": "application/json" });
     res.end(JSON.stringify(data));
   };
+  const favorite = path.match(/^\/univ-apply-infos\/(\d+)\/like$/);
   const expectedMethod =
     path === "/__reset" || path === "/__control" || path.startsWith("/auth/") || path === "/file/chat"
       ? "POST"
       : /^\/chats\/rooms\/\d+\/read$/.test(path)
         ? "PUT"
         : "GET";
-  if (req.method !== expectedMethod) {
+  const allowedMethods = favorite ? ["POST", "DELETE"] : [expectedMethod];
+  if (!allowedMethods.includes(req.method)) {
     state.unexpected.push(`${req.method} ${path}`);
-    return json({ message: `Expected ${expectedMethod} ${path}` }, 405);
+    return json({ message: `Expected ${allowedMethods.join(" or ")} ${path}` }, 405);
   }
   const protectedPath =
     path === "/my" ||
     path.startsWith("/chats/") ||
     path.startsWith("/scores/") ||
     path === "/file/chat" ||
+    (path.startsWith("/univ-apply-infos/") && path.endsWith("/like")) ||
     path.startsWith("/applications/") ||
     path === "/auth/sign-out";
   if (protectedPath && req.headers.authorization !== `Bearer ${state.activeToken}`) return json({}, 401);
@@ -248,6 +252,13 @@ const server = createServer(async (req, res) => {
     });
   if (path.startsWith("/univ-apply-infos/search/"))
     return json({ univApplyInfoPreviews: searchUniversities(url.searchParams) });
+  if (path === "/univ-apply-infos/like") return json(universities.filter(({ id }) => state.favoriteIds.includes(id)));
+  if (favorite) {
+    const id = Number(favorite[1]);
+    state.favoriteIds = state.favoriteIds.filter((item) => item !== id);
+    if (req.method === "POST") state.favoriteIds.push(id);
+    return json({});
+  }
   const universityId = path.match(/^\/univ-apply-infos\/(\d+)$/);
   if (universityId) {
     const detail = universityDetail(Number(universityId[1]));

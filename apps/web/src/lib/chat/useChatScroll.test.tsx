@@ -158,3 +158,16 @@ it("keeps the same visible message offset when older history is prepended and re
   expect(geometry.scrollTop).toBe(1250);
   expect(screen.getByRole("button", { name: "새 메시지 보기" })).toBeTruthy();
 });
+
+it("keeps a reader's position when content changes before the browser delivers the scroll event", () => {
+  const geometry = { scrollTop: 0, extraHeight: 0 };
+  const setReading = vi.fn();
+  const { rerender } = render(<Harness items={messages(1, 10)} geometry={geometry} setReading={setReading} />);
+  geometry.scrollTop = 0;
+  geometry.extraHeight = 100;
+  act(() => resizeCallbacks[0]());
+  rerender(<Harness items={messages(1, 11)} geometry={geometry} setReading={setReading} />);
+  expect(geometry.scrollTop).toBe(0);
+  expect(setReading).toHaveBeenLastCalledWith(false);
+  expect(screen.getByRole("button", { name: "새 메시지 보기" })).toBeTruthy();
+});

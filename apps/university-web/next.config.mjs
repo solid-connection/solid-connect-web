@@ -64,6 +64,10 @@ const nextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
+  async redirects() {
+    const mainWebUrl = process.env.NEXT_PUBLIC_WEB_URL;
+    return mainWebUrl ? [{ source: "/login", destination: new URL("/login", mainWebUrl).href, permanent: false }] : [];
+  },
   async rewrites() {
     return [
       {

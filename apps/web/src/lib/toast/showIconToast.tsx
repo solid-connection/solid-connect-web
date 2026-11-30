@@ -34,7 +34,10 @@ export const showIconToast = (icon: ToastIconKey, message: string, options?: Sho
 
   toast.custom(
     () => (
-      <div className="animate-fadeIn pointer-events-auto flex min-h-[62px] w-full max-w-[350px] items-center justify-center gap-2.5 rounded-[12px] bg-white px-5 py-4 shadow-magic-toast">
+      <div
+        style={{ pointerEvents: "none" }}
+        className="animate-fadeIn flex min-h-[62px] w-full max-w-[350px] items-center justify-center gap-2.5 rounded-[12px] bg-white px-5 py-4 shadow-magic-toast"
+      >
         <Icon className="flex-shrink-0" />
         <span className="break-words bg-gradient-to-r from-primary to-sub-a bg-clip-text text-center font-serif text-[16px] font-semibold leading-[150%] text-transparent [-webkit-text-fill-color:transparent]">
           {message}

@@ -11,9 +11,7 @@ const useDeleteWish = () => {
 
   return useMutation<WishResponse, AxiosError, number>({
     mutationFn: (universityInfoForApplyId) => universitiesApi.deleteWish({ univApplyInfoId: universityInfoForApplyId }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [QueryKeys.universities.wishList] });
-    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [QueryKeys.universities.wishList] }),
   });
 };
 

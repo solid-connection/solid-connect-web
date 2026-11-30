@@ -12,9 +12,7 @@ const usePostAddWish = () => {
   return useMutation<AddWishResponse, AxiosError, number>({
     mutationFn: (universityInfoForApplyId) =>
       universitiesApi.postAddWish({ univApplyInfoId: universityInfoForApplyId }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [QueryKeys.universities.wishList] });
-    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [QueryKeys.universities.wishList] }),
   });
 };
 

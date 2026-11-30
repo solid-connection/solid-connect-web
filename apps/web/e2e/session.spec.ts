@@ -75,3 +75,28 @@ test("카카오 기존 회원은 원래 화면으로 돌아가고 Apple 신규 �
   await expect(page).toHaveURL("/my");
   await expect(page.getByText(/테스트 학생/).first()).toBeVisible();
 });
+
+test("공개 대학 상세에서 관심학교를 누르면 로그인 후 같은 학교로 돌아와 등록하고 해제할 수 있다", async ({
+  page,
+  request,
+}) => {
+  const destination = "/university/inha/1?from=search";
+  const direct = await request.get("http://127.0.0.1:43182/login?redirect=%2Fmy", { maxRedirects: 0 });
+  expect(direct.status()).toBe(307);
+  expect(new URL(direct.headers().location).origin).toBe("http://127.0.0.1:43181");
+  expect(new URL(direct.headers().location).searchParams.get("redirect")).toBe("/my");
+  await page.goto(destination);
+  const favorite = page.getByRole("button", { name: "관심학교", exact: true });
+  await favorite.click();
+  await expect(page.getByPlaceholder("이메일", { exact: true })).toBeVisible();
+  expect(new URL(page.url()).searchParams.get("redirect")).toBe(destination);
+  await page.getByPlaceholder("이메일", { exact: true }).fill("student@example.test");
+  await page.getByPlaceholder("비밀번호", { exact: true }).fill("LocalTest123!");
+  await page.getByRole("button", { name: "로그인", exact: true }).click();
+  await expect(page).toHaveURL(destination);
+  await expect(favorite).toHaveCount(1);
+  await favorite.click();
+  await expect(favorite).toHaveAttribute("aria-pressed", "true");
+  await favorite.click();
+  await expect(favorite).toHaveAttribute("aria-pressed", "false");
+});
