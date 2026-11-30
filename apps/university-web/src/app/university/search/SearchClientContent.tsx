@@ -1,6 +1,6 @@
 "use client";
 
-import clsx from "clsx";
+import { ChoiceChip } from "@solid-connect/ui/choice-chip";
 import { useState } from "react";
 import { HOME_UNIVERSITY_LIST, HOME_UNIVERSITY_TO_SLUG_MAP } from "@/constants/university";
 import { HomeUniversity, type HomeUniversitySlug } from "@/types/university";
@@ -75,21 +75,14 @@ const MobileHomeUniversitySelector = ({
         const isSelected = university.slug === selectedHomeUniversitySlug;
 
         return (
-          <button
+          <ChoiceChip
             key={university.slug}
-            type="button"
+            selected={isSelected}
             onClick={() => setSelectedHomeUniversitySlug(university.slug)}
-            className={clsx(
-              "min-w-fit whitespace-nowrap border transition-colors",
-              "rounded-full px-4 py-2",
-              isSelected
-                ? "border-primary bg-primary-100 text-primary-900"
-                : "border-k-50 bg-k-50 text-k-300 hover:border-k-100 hover:bg-k-100",
-            )}
-            aria-pressed={isSelected}
+            className="min-w-fit"
           >
             {university.shortName}
-          </button>
+          </ChoiceChip>
         );
       })}
     </div>
@@ -106,21 +99,15 @@ const DesktopHomeUniversitySelector = ({
         const isSelected = university.slug === selectedHomeUniversitySlug;
 
         return (
-          <button
+          <ChoiceChip
             key={university.slug}
-            type="button"
+            selected={isSelected}
             onClick={() => setSelectedHomeUniversitySlug(university.slug)}
-            className={clsx(
-              "min-w-fit whitespace-nowrap rounded-lg border px-4 py-3 text-left transition-colors",
-              isSelected
-                ? "border-primary bg-primary-100 text-primary-900"
-                : "border-k-50 bg-k-50 text-k-300 hover:border-k-100 hover:bg-k-100",
-            )}
-            aria-pressed={isSelected}
+            className="min-w-fit rounded-lg py-3 text-left"
           >
             <span className="block typo-sb-9">{university.shortName}</span>
             <span className="mt-1 block typo-medium-4">{university.name}</span>
-          </button>
+          </ChoiceChip>
         );
       })}
     </div>

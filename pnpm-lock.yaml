@@ -191,9 +191,6 @@ importers:
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
-      linkify-react:
-        specifier: ^4.3.2
-        version: 4.3.2(linkifyjs@4.3.2)(react@19.2.6)
       linkifyjs:
         specifier: ^4.3.2
         version: 4.3.2
@@ -321,9 +318,6 @@ importers:
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
-      linkify-react:
-        specifier: ^4.3.2
-        version: 4.3.2(linkifyjs@4.3.2)(react@19.2.6)
       linkifyjs:
         specifier: ^4.3.2
         version: 4.3.2
@@ -500,6 +494,9 @@ importers:
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
+      linkify-react:
+        specifier: ^4.3.2
+        version: 4.3.2(linkifyjs@4.3.2)(react@19.2.6)
       lucide-react:
         specifier: ^0.479.0
         version: 0.479.0(react@19.2.6)

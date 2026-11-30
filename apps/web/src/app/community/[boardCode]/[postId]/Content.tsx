@@ -1,8 +1,8 @@
+import { LinkifyText } from "@solid-connect/ui/linkify-text";
 import type { Metadata } from "next";
 import { useEffect, useState } from "react";
 import { useDeleteLike, usePostLike } from "@/apis/community";
 import Image from "@/components/ui/FallbackImage";
-import LinkifyText from "@/components/ui/LinkifyText";
 import ProfileWithBadge from "@/components/ui/ProfileWithBadge";
 import { COMMUNITY_MAX_UPLOAD_IMAGES } from "@/constants/community";
 import { showIconToast } from "@/lib/toast/showIconToast";

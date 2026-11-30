@@ -1,12 +1,12 @@
 "use client";
 
+import { BlockButton } from "@solid-connect/ui/block-button";
+import { FormInput } from "@solid-connect/ui/form-input";
+import { FormLabel } from "@solid-connect/ui/label";
+import { Progress } from "@solid-connect/ui/progress";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { usePostEmailSignUp } from "@/apis/Auth";
-import BlockBtn from "@/components/button/BlockBtn";
-import { Input } from "@/components/ui/Inputa";
-import { Label } from "@/components/ui/Label";
-import { Progress } from "@/components/ui/Progress";
 import { showIconToast } from "@/lib/toast/showIconToast";
 import { IconCheckBlue, IconExpRed, IconEyeOff, IconEyeOn } from "@/public/svgs/ui";
 import { AUTH_REDIRECT_PARAM, buildSignUpPath, getSafeCommunityRedirectPath } from "@/utils/authRedirect";
@@ -85,10 +85,10 @@ const EmailSignUpForm = () => {
   const formFields = (
     <div className="mt-10 flex flex-col gap-5">
       <div>
-        <Label htmlFor="email" className="text-k-900">
+        <FormLabel htmlFor="email" className="text-k-900">
           이메일
-        </Label>
-        <Input
+        </FormLabel>
+        <FormInput
           id="email"
           name="email"
           variant="gray"
@@ -103,11 +103,11 @@ const EmailSignUpForm = () => {
       {showPassword && (
         <>
           <div>
-            <Label htmlFor="password" className="text-k-900">
+            <FormLabel htmlFor="password" className="text-k-900">
               비밀번호
-            </Label>
+            </FormLabel>
             <div className="relative">
-              <Input
+              <FormInput
                 id="password"
                 name="password"
                 variant="gray"
@@ -128,11 +128,11 @@ const EmailSignUpForm = () => {
             </div>
           </div>
           <div>
-            <Label htmlFor="passwordConfirm" className="text-k-900">
+            <FormLabel htmlFor="passwordConfirm" className="text-k-900">
               비밀번호 확인
-            </Label>
+            </FormLabel>
             <div className="relative">
-              <Input
+              <FormInput
                 id="passwordConfirm"
                 name="passwordConfirm"
                 variant="gray"
@@ -174,9 +174,9 @@ const EmailSignUpForm = () => {
   );
 
   const submitButton = (
-    <BlockBtn onClick={emailSignUp} disabled={!email || !password || !passwordConfirm || !passwordMatch}>
+    <BlockButton onClick={emailSignUp} disabled={!email || !password || !passwordConfirm || !passwordMatch}>
       다음
-    </BlockBtn>
+    </BlockButton>
   );
 
   const viewProps = {

@@ -1,8 +1,7 @@
 "use client";
 
-import clsx from "clsx";
-
-import CustomDropdown from "@/components/search/CustomDropdown";
+import { ChoiceChip } from "@solid-connect/ui/choice-chip";
+import { FilterDropdown } from "@solid-connect/ui/filter-dropdown";
 import UniversityZoneLink from "@/components/ui/UniversityZoneLink";
 import { IconHatColor, IconHatGray, IconLocationColor, IconLocationGray } from "@/public/svgs/search";
 import { useHomeUniversitySearch } from "./_hooks/HomeUniversitySearchProvider";
@@ -30,26 +29,20 @@ const HomeUniversitySearchSection = () => {
           const isSelected = university.slug === selectedHomeUniversitySlug;
 
           return (
-            <button
+            <ChoiceChip
               key={university.slug}
-              type="button"
+              selected={isSelected}
               onClick={() => setSelectedHomeUniversitySlug(university.slug)}
-              className={clsx(
-                "min-w-fit whitespace-nowrap rounded-full border px-4 py-2 transition-colors typo-medium-2",
-                isSelected
-                  ? "border-primary bg-primary-100 text-primary-900"
-                  : "border-k-50 bg-k-50 text-k-300 hover:border-k-100 hover:bg-k-100",
-              )}
-              aria-pressed={isSelected}
+              className="min-w-fit typo-medium-2"
             >
               {university.shortName}
-            </button>
+            </ChoiceChip>
           );
         })}
       </div>
 
       <div className="flex flex-col gap-2">
-        <CustomDropdown
+        <FilterDropdown
           value={languageTestType}
           onChange={setLanguageTestType}
           placeholder="어학"
@@ -61,7 +54,7 @@ const HomeUniversitySearchSection = () => {
 
         {countryOptionsByIndex.map((countryOptions, index) => {
           return (
-            <CustomDropdown
+            <FilterDropdown
               key={index}
               value={countries[index]}
               onChange={(value) => handleCountryChange(index, value)}

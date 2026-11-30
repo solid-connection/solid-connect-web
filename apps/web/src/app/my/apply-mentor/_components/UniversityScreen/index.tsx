@@ -1,11 +1,11 @@
 "use client";
 
+import { BlockButton } from "@solid-connect/ui/block-button";
 import clsx from "clsx";
 import { useMemo, useRef } from "react";
 import { useFormContext } from "react-hook-form";
 import type { z } from "zod";
 import { useUniversitySearch } from "@/apis/universities";
-import BlockBtn from "@/components/button/BlockBtn";
 import { COUNTRY_CODE_MAP } from "@/constants/university";
 import { showIconToast } from "@/lib/toast/showIconToast";
 import type { mentorApplicationSchema } from "../../_lib/schema";
@@ -214,13 +214,13 @@ const UniversityScreenBase = ({ isSubmitting, onNext, isDesktop }: UniversityScr
         )}
       >
         <div className={clsx({ "mx-auto w-full max-w-app px-5 md:max-w-none": !isDesktop })}>
-          <BlockBtn
+          <BlockButton
             className="mb-[29px]"
             disabled={isSubmitting || !selectedCountryName || !universityId || !term || !verificationFile}
             onClick={handleNext}
           >
             {isSubmitting ? "신청 중..." : "신청하기"}
-          </BlockBtn>
+          </BlockButton>
         </div>
       </div>
     </div>

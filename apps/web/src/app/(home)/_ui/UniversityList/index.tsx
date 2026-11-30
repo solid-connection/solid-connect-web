@@ -1,6 +1,6 @@
 "use client";
 
-import ButtonTab from "@/components/ui/ButtonTab";
+import { FilterChips } from "@solid-connect/ui/filter-chips";
 import UniversityZoneLink from "@/components/ui/UniversityZoneLink";
 import UniversityCards from "@/components/university/UniversityCards";
 import { IconDirectionRight } from "@/public/svgs/mentor";
@@ -27,7 +27,7 @@ const UniversityList = ({ homeUniversityPreviews }: UniversityListProps) => {
           </span>
         </UniversityZoneLink>
       </div>
-      <ButtonTab
+      <FilterChips
         choices={homeUniversityChoices}
         choice={selectedHomeUniversity}
         setChoice={setSelectedHomeUniversity}

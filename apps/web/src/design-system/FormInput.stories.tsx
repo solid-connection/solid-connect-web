@@ -1,12 +1,12 @@
+import { FormInput } from "@solid-connect/ui/form-input";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { Input } from "./Inputa";
 
 const meta = {
-  title: "Common/Input",
-  component: Input,
+  title: "Design System/FormInput",
+  component: FormInput,
   args: { "aria-label": "닉네임", placeholder: "닉네임을 입력하세요" },
-} satisfies Meta<typeof Input>;
+} satisfies Meta<typeof FormInput>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Default: Story = {

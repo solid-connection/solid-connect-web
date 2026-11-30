@@ -1,9 +1,9 @@
 "use client";
 
+import { EmptyCard } from "@solid-connect/ui/empty-card";
 import { useGetApplyMentoringList } from "@/apis/mentor";
 import MentorChatCard from "@/components/mentor/MentorChatCard/index";
 import MentorExpandChatCard from "@/components/mentor/MentorExpandChatCard";
-import EmptySdwBCards from "@/components/ui/EmptySdwBCards";
 
 import { VerifyStatus } from "@/types/mentee";
 import useIsDesktopViewport from "@/utils/useIsDesktopViewport";
@@ -49,7 +49,7 @@ const DesktopWaitingView = ({ approveList, pendingList }: WaitingViewProps) => (
         <DesktopListHeader title="수락 완료" count={approveList.length} />
         <div className="mt-5 grid gap-3">
           {approveList.length === 0 ? (
-            <EmptySdwBCards message="신규 매칭된 멘토가 없어요." />
+            <EmptyCard message="신규 매칭된 멘토가 없어요." />
           ) : (
             approveList.map((item) => (
               <MentorExpandChatCard
@@ -70,7 +70,7 @@ const DesktopWaitingView = ({ approveList, pendingList }: WaitingViewProps) => (
         <DesktopListHeader title="수락 대기중" count={pendingList.length} />
         <div className="mt-5 grid gap-3">
           {pendingList.length === 0 ? (
-            <EmptySdwBCards message="멘토 신청 내역이 없습니다." />
+            <EmptyCard message="멘토 신청 내역이 없습니다." />
           ) : (
             pendingList.map((item) => (
               <MentorChatCard
@@ -104,7 +104,7 @@ const MobileWaitingView = ({ approveList, pendingList, totalLength }: WaitingVie
           <div className="space-y-2">
             {approveList.length === 0 ? (
               <div className="px-4 py-3">
-                <EmptySdwBCards message="신규 매칭된 멘토가 없어요." />
+                <EmptyCard message="신규 매칭된 멘토가 없어요." />
               </div>
             ) : (
               (isExpanded ? approveList : approveList.slice(0, DEFAULT_VISIBLE_ITEMS)).map((item) => (
@@ -131,7 +131,7 @@ const MobileWaitingView = ({ approveList, pendingList, totalLength }: WaitingVie
           <div className="space-y-2">
             {pendingList.length === 0 ? (
               <div className="px-4 py-3">
-                <EmptySdwBCards message="멘토 신청 내역이 없습니다." />
+                <EmptyCard message="멘토 신청 내역이 없습니다." />
               </div>
             ) : (
               (isExpanded ? pendingList : pendingList.slice(0, DEFAULT_VISIBLE_ITEMS)).map((item) => (

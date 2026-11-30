@@ -1,10 +1,10 @@
 "use client";
 
+import { EmptyCard } from "@solid-connect/ui/empty-card";
 import Link from "next/link";
 import { useState } from "react";
 import { useGetChatRooms } from "@/apis/chat";
 import MentorChatCard from "@/components/mentor/MentorChatCard";
-import EmptySdwBCards from "@/components/ui/EmptySdwBCards";
 import TabSelector from "@/components/ui/TabSelector";
 import { IconDirectionRight } from "@/public/svgs/mentor";
 
@@ -46,7 +46,7 @@ const MentorMenteeListContent = ({ isDesktop }: { isDesktop: boolean }) => {
             {isMyMenteeListPending ? (
               <MentorChatCardsSkeleton count={3} />
             ) : myMenteeList.length === 0 ? (
-              <EmptySdwBCards message={"나와 매칭된 멘토입니다"} />
+              <EmptyCard message={"나와 매칭된 멘토입니다"} />
             ) : (
               myMenteeList.slice(0, 3).map((mentee) => {
                 const { profileUrl, nickname } = mentee.partner;

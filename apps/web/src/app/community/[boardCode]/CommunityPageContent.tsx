@@ -1,11 +1,11 @@
 "use client";
 
+import { FilterChips } from "@solid-connect/ui/filter-chips";
 import clsx from "clsx";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { useGetPostList } from "@/apis/community";
 import { COMMUNITY_INITIAL_CATEGORY } from "@/apis/community/postListQuery";
-import ButtonTab from "@/components/ui/ButtonTab";
 import { COMMUNITY_BOARDS, COMMUNITY_CATEGORIES } from "@/constants/community";
 import useAuthStore from "@/lib/zustand/useAuthStore";
 import useReportedPostsStore from "@/lib/zustand/useReportedPostsStore";
@@ -128,7 +128,7 @@ const CommunityMobileView = ({
         setCurRegion={handleBoardChange}
         regionChoices={COMMUNITY_BOARDS}
       />
-      <ButtonTab
+      <FilterChips
         choices={COMMUNITY_CATEGORIES}
         choice={category}
         setChoice={setCategory}

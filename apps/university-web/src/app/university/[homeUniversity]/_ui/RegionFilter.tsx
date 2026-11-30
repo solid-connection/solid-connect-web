@@ -1,7 +1,6 @@
 "use client";
 
-import clsx from "clsx";
-
+import { ChoiceChip } from "@solid-connect/ui/choice-chip";
 import { RegionEnumExtend } from "@/types/university";
 
 const REGIONS = [
@@ -24,19 +23,15 @@ const RegionFilter = ({ selectedRegions, onRegionChange }: RegionFilterProps) =>
         const isSelected = selectedRegions.includes(value);
 
         return (
-          <button
+          <ChoiceChip
             key={value}
-            type="button"
+            selected={isSelected}
+            tone="strong"
             onClick={() => onRegionChange(value)}
-            className={clsx(
-              "whitespace-nowrap rounded-full border px-4 py-2 transition-colors typo-medium-4",
-              isSelected
-                ? "border-primary bg-primary-100 text-primary"
-                : "border-k-100 bg-k-50 text-k-500 hover:border-k-200 hover:bg-k-100",
-            )}
+            className={isSelected ? "text-primary typo-medium-4" : "typo-medium-4"}
           >
             {label}
-          </button>
+          </ChoiceChip>
         );
       })}
     </div>

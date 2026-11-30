@@ -1,9 +1,8 @@
 "use client";
 
+import { BlockButton } from "@solid-connect/ui/block-button";
 import clsx from "clsx";
 import { useFormContext } from "react-hook-form";
-
-import BlockBtn from "@/components/button/BlockBtn";
 import { IconPrepare1, IconPrepare2, IconPrepare3 } from "@/public/svgs/auth";
 import type { MentorApplicationFormInputData } from "../../_lib/schema";
 
@@ -91,9 +90,9 @@ const StudyStatusScreenBase = ({ onNext, isDesktop }: StudyStatusScreenBaseProps
         )}
       >
         <div className={clsx({ "mx-auto w-full max-w-app px-5 md:max-w-none": !isDesktop })}>
-          <BlockBtn className="mb-[29px]" disabled={!preparationStatus} onClick={handleNext}>
+          <BlockButton className="mb-[29px]" disabled={!preparationStatus} onClick={handleNext}>
             다음
-          </BlockBtn>
+          </BlockButton>
         </div>
       </div>
     </div>

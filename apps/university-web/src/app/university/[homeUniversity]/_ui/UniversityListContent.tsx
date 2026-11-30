@@ -1,10 +1,9 @@
 "use client";
 
+import { ScrollToTop } from "@solid-connect/ui/scroll-to-top";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
-
-import FloatingUpBtn from "@/components/ui/FloatingUpBtn";
 import UniversityCards from "@/components/university/UniversityCards";
 import { COUNTRY_CODE_MAP } from "@/constants/university";
 import { IconSearch } from "@/public/svgs/search";
@@ -128,7 +127,7 @@ const UniversityListContentInner = ({ universities, homeUniversitySlug, title }:
         setSearchText={setSearchText}
         setSelectedRegions={setSelectedRegions}
       />
-      <FloatingUpBtn />
+      <ScrollToTop />
     </>
   );
 };

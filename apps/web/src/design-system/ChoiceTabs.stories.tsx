@@ -1,13 +1,13 @@
+import { ChoiceTabs } from "@solid-connect/ui/choice-tabs";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
-import Tab from "./index";
 
 const meta = {
-  title: "Common/Tab",
-  component: Tab,
+  title: "Design System/ChoiceTabs",
+  component: ChoiceTabs,
   args: { choices: ["공인어학", "학점"], choice: "공인어학", setChoice: fn() },
-} satisfies Meta<typeof Tab>;
+} satisfies Meta<typeof ChoiceTabs>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Interactive: Story = {
@@ -15,7 +15,7 @@ export const Interactive: Story = {
     const [choice, setChoice] = useState(args.choice);
     return (
       <>
-        <Tab {...args} choice={choice} setChoice={setChoice} />
+        <ChoiceTabs {...args} choice={choice} setChoice={setChoice} />
         <p role="status">선택한 탭: {choice}</p>
       </>
     );

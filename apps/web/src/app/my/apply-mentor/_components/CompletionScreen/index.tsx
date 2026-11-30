@@ -1,8 +1,7 @@
 "use client";
 
+import { BlockButton } from "@solid-connect/ui/block-button";
 import { useRouter } from "next/navigation";
-
-import BlockBtn from "@/components/button/BlockBtn";
 
 import { IconCheck } from "@/public/svgs/mentor";
 
@@ -25,12 +24,12 @@ const CompletionScreenBase = ({ isDesktop }: { isDesktop: boolean }) => {
           <h2 className="mb-4 text-primary typo-bold-1">멘토 전환 신청 완료</h2>
           <p className="mb-12 text-k-600 typo-regular-2">관리자 검토가 완료되면 멘토 회원으로 전환돼요.</p>
           <div className="w-full max-w-sm">
-            <BlockBtn
+            <BlockButton
               onClick={() => router.push("/my")}
               className="hover:bg-primary-50 border border-primary bg-white text-primary"
             >
               마이페이지로 이동하기
-            </BlockBtn>
+            </BlockButton>
           </div>
         </section>
       </div>
@@ -59,12 +58,12 @@ const CompletionScreenBase = ({ isDesktop }: { isDesktop: boolean }) => {
 
         {/* 버튼들 */}
         <div className="w-full max-w-sm space-y-3">
-          <BlockBtn
+          <BlockButton
             onClick={() => router.push("/my")}
             className="hover:bg-primary-50 border border-primary bg-white text-primary"
           >
             마이페이지로 이동하기
-          </BlockBtn>
+          </BlockButton>
         </div>
       </div>
     </div>

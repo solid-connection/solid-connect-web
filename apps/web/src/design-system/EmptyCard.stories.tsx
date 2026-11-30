@@ -1,7 +1,7 @@
+import { EmptyCard } from "@solid-connect/ui/empty-card";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import EmptySdwBCards from "./EmptySdwBCards";
 
-const meta = { title: "Common/EmptyCards", component: EmptySdwBCards } satisfies Meta<typeof EmptySdwBCards>;
+const meta = { title: "Design System/EmptyCard", component: EmptyCard } satisfies Meta<typeof EmptyCard>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Default: Story = {};

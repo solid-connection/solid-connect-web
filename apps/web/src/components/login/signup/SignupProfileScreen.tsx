@@ -1,8 +1,8 @@
 "use client";
 
+import { BlockButton } from "@solid-connect/ui/block-button";
+import { FormInput } from "@solid-connect/ui/form-input";
 import { type Dispatch, type SetStateAction, useRef, useState } from "react";
-import BlockBtn from "@/components/button/BlockBtn";
-import { Input } from "@/components/ui/Inputa";
 import { showIconToast } from "@/lib/toast/showIconToast";
 import { IconSignupProfileImage } from "@/public/svgs/auth";
 
@@ -92,7 +92,7 @@ const SignupProfileScreenBase = ({
             <label htmlFor="nickname" className="mb-1 text-k-900 typo-sb-7">
               닉네임
             </label>
-            <Input
+            <FormInput
               id="nickname"
               variant="gray"
               type="text"
@@ -106,9 +106,9 @@ const SignupProfileScreenBase = ({
       </div>
 
       <div className={isDesktop ? "mt-8" : "mt-10 px-5 pb-7"}>
-        <BlockBtn disabled={!nickname} onClick={submit}>
+        <BlockButton disabled={!nickname} onClick={submit}>
           가입 완료
-        </BlockBtn>
+        </BlockButton>
       </div>
     </div>
   );

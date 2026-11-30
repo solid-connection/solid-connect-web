@@ -1,7 +1,6 @@
+import { EmptyCard } from "@solid-connect/ui/empty-card";
 import { useGetMentoringList } from "@/apis/mentor";
-
 import MentorExpandChatCard from "@/components/mentor/MentorExpandChatCard";
-import EmptySdwBCards from "@/components/ui/EmptySdwBCards";
 import useInfinityScroll from "@/utils/useInfinityScroll";
 import { MentorApplicantListSkeleton } from "../../../../../MentorPageSkeleton";
 
@@ -14,7 +13,7 @@ const ApplicantListSection = () => {
       {isPending ? (
         <MentorApplicantListSkeleton />
       ) : mentoringApplicantList.length === 0 ? (
-        <EmptySdwBCards message={"나와 매칭된 멘토입니다"} />
+        <EmptyCard message={"나와 매칭된 멘토입니다"} />
       ) : (
         mentoringApplicantList.map((mentor, index) => (
           <MentorExpandChatCard

@@ -1,6 +1,6 @@
 "use client";
 
-import BlockBtn from "@/components/button/BlockBtn";
+import { BlockButton } from "@solid-connect/ui/block-button";
 import TopDetailNavigation from "@/components/layout/TopDetailNavigation";
 import Image from "@/components/ui/FallbackImage";
 import useIsDesktopViewport from "@/utils/useIsDesktopViewport";
@@ -37,7 +37,7 @@ const LangCertMobileView = ({ onClose }: { onClose: () => void }) => {
         />
       </div>
       <div className="mx-5 mt-[60px]">
-        <BlockBtn onClick={onClose}>닫기</BlockBtn>
+        <BlockButton onClick={onClose}>닫기</BlockButton>
       </div>
     </div>
   );

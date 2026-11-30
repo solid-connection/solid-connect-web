@@ -1,12 +1,12 @@
+import { BlockButton } from "@solid-connect/ui/block-button";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
-import BlockBtn from "./BlockBtn";
 
 const meta = {
-  title: "Common/BlockBtn",
-  component: BlockBtn,
+  title: "Design System/BlockButton",
+  component: BlockButton,
   args: { children: "다음으로", onClick: fn() },
-} satisfies Meta<typeof BlockBtn>;
+} satisfies Meta<typeof BlockButton>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Primary: Story = {
