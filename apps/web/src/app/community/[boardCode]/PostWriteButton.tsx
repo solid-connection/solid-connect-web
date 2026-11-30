@@ -1,14 +1,15 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { IconObjectsAndTools } from "@/public/svgs";
 
 type PostWriteButtonProps = {
-  onClick: () => void;
+  href: string;
 };
 
-const PostWriteButton = ({ onClick }: PostWriteButtonProps) => {
+const PostWriteButton = ({ href }: PostWriteButtonProps) => {
   const [isVisible, setIsVisible] = useState(true);
   const [lastScrollY, setLastScrollY] = useState(0);
 
@@ -31,16 +32,16 @@ const PostWriteButton = ({ onClick }: PostWriteButtonProps) => {
     <div
       className={`fixed bottom-16 flex w-full max-w-app flex-col items-center transition-transform duration-300 ease-in-out md:bottom-6 md:left-[88px] md:w-[calc(100%-88px)] md:max-w-none ${isVisible ? "translate-y-0" : "translate-y-[calc(100%+66px)]"} `}
     >
-      <button
+      <Link
         className="relative flex h-14 w-14 cursor-pointer items-center justify-center rounded-full bg-primary shadow-magic-floating-action"
-        onClick={onClick}
-        type="button"
+        href={href}
+        prefetch={false}
         aria-label="글쓰기"
       >
         <div className="absolute -top-2 flex items-center justify-center">
           <IconObjectsAndTools />
         </div>
-      </button>
+      </Link>
     </div>
   );
 };

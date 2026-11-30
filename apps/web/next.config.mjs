@@ -42,7 +42,7 @@ if (isProductionRuntime && !universityWebDomain) {
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  transpilePackages: ["@solid-connect/ui"],
+  transpilePackages: ["@solid-connect/ui", "@solid-connect/auth"],
   reactCompiler: {
     compilationMode: "annotation",
   },

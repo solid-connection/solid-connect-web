@@ -8,7 +8,6 @@ export type SignOutRequest = Record<string, never>;
 export interface RegisteredAppleAuthResponse {
   isRegistered: true;
   accessToken: string;
-  refreshToken: string;
 }
 
 export interface UnregisteredAppleAuthResponse {
@@ -33,7 +32,6 @@ export type RefreshTokenRequest = Record<string, never>;
 
 export interface EmailLoginResponse {
   accessToken: string;
-  refreshToken: string;
 }
 
 export interface EmailLoginRequest {
@@ -54,7 +52,6 @@ export interface EmailVerificationRequest {
 export interface RegisteredKakaoAuthResponse {
   isRegistered: true;
   accessToken: string;
-  refreshToken: string;
 }
 
 export interface UnregisteredKakaoAuthResponse {
@@ -75,7 +72,6 @@ export type AccountResponse = undefined;
 
 export interface SignUpResponse {
   accessToken: string;
-  refreshToken: string;
 }
 
 export interface SignUpRequest {
@@ -96,39 +92,41 @@ export interface EmailSignUpResponse {
   signUpToken: string;
 }
 
+const sessionApi = { baseURL: "/api/session" };
+
 export const authApi = {
   postSignOut: async (): Promise<SignOutResponse> => {
-    const res = await axiosInstance.post<SignOutResponse>(`/auth/sign-out`);
+    const res = await axiosInstance.post<SignOutResponse>("/sign-out", undefined, sessionApi);
     return res.data;
   },
 
   postAppleAuth: async (data: AppleAuthRequest): Promise<AppleAuthResponse> => {
-    const res = await publicAxiosInstance.post<AppleAuthResponse>(`/auth/apple`, data);
+    const res = await publicAxiosInstance.post<AppleAuthResponse>("/apple", data, sessionApi);
     return res.data;
   },
 
   postRefreshToken: async (): Promise<RefreshTokenResponse> => {
-    const res = await publicAxiosInstance.post<RefreshTokenResponse>(`/auth/reissue`);
+    const res = await publicAxiosInstance.post<RefreshTokenResponse>("/reissue", undefined, sessionApi);
     return res.data;
   },
 
   postEmailLogin: async (data: EmailLoginRequest): Promise<EmailLoginResponse> => {
-    const res = await publicAxiosInstance.post<EmailLoginResponse>(`/auth/email/sign-in`, data);
+    const res = await publicAxiosInstance.post<EmailLoginResponse>("/email/sign-in", data, sessionApi);
     return res.data;
   },
 
   postEmailSignUp: async (data: EmailSignUpRequest): Promise<EmailSignUpResponse> => {
-    const res = await publicAxiosInstance.post<EmailSignUpResponse>(`/auth/email/sign-up`, data);
+    const res = await publicAxiosInstance.post<EmailSignUpResponse>("/email/sign-up", data, sessionApi);
     return res.data;
   },
 
   postKakaoAuth: async (data: KakaoAuthRequest): Promise<KakaoAuthResponse> => {
-    const res = await publicAxiosInstance.post<KakaoAuthResponse>(`/auth/kakao`, data);
+    const res = await publicAxiosInstance.post<KakaoAuthResponse>("/kakao", data, sessionApi);
     return res.data;
   },
 
   deleteAccount: async (): Promise<AccountResponse> => {
-    const res = await axiosInstance.delete<AccountResponse>(`/auth/quit`);
+    const res = await axiosInstance.delete<AccountResponse>("/quit", sessionApi);
     return res.data;
   },
 
@@ -139,7 +137,7 @@ export const authApi = {
       birth: "2000-01-01",
       gender: "PREFER_NOT_TO_SAY",
     };
-    const res = await publicAxiosInstance.post<SignUpResponse>(`/auth/sign-up`, payload);
+    const res = await publicAxiosInstance.post<SignUpResponse>("/sign-up", payload, sessionApi);
     return res.data;
   },
 };

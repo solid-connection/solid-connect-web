@@ -61,11 +61,7 @@ export enum MenteeTab {
   MY_APPLIED = "신청목록",
 }
 
-export enum UserRole {
-  MENTOR = "MENTOR",
-  MENTEE = "MENTEE",
-  ADMIN = "ADMIN",
-}
+export { UserRole } from "@solid-connect/auth/role";
 
 export enum MentorStudyStatus {
   STUDYING = "STUDYING", // 현재 연수 중

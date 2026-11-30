@@ -80,6 +80,8 @@ workflow target은 다음과 같이 사용한다.
 
 workflow 기본값은 `all`이다. 개별 production 배포가 필요하면 `web`, `admin`, `university`를 선택한다.
 
+로그인 세션 기능을 처음 운영에 반영할 때는 `web` 대상으로 먼저 배포한다. 운영 도메인에서 쿠키 없이 `POST /api/session/restore`를 호출해 HTTP 200과 `{"authenticated":false}` 응답을 확인한 뒤 `university`를 배포한다. 대학 페이지도 브라우저의 현재 도메인으로 이 API를 요청하기 때문이다. 두 앱 모두 이 버전을 사용한 뒤에는 기존처럼 `all` 대상을 사용할 수 있다.
+
 production web project의 `UNIVERSITY_WEB_DOMAIN`은 university web production origin을 가리켜야 한다. 예를 들어 사용자 production URL이 `https://www.solid-connection.com/university`라면 rewrite 대상은 별도 university web production origin이다.
 
 ```bash

@@ -1,22 +1,13 @@
 import { publicAxiosInstance } from "@/utils/axiosInstance";
 import { isTokenExpired } from "@/utils/jwtUtils";
 
-/**
- * @description 토큰 재발급 서버사이드 함수
- * axiosInstance의 interceptor에서 사용됨
- */
-const postReissueToken = async (): Promise<string> => {
-  const response = await publicAxiosInstance.post<{ accessToken: string }>("/auth/reissue");
-  const newAccessToken = response.data.accessToken;
-
-  if (!newAccessToken) {
-    throw new Error("재발급된 토큰이 유효하지 않습니다.");
-  }
-  if (isTokenExpired(newAccessToken)) {
-    throw new Error("재발급된 토큰이 이미 만료되었습니다.");
-  }
-
-  return newAccessToken;
-};
-
-export default postReissueToken;
+export default async function postReissueToken(restore = false): Promise<string | null> {
+  const { data } = await publicAxiosInstance.post<{ accessToken?: string; authenticated?: false }>(
+    restore ? "/restore" : "/reissue",
+    undefined,
+    { baseURL: "/api/session" },
+  );
+  if (restore && data.authenticated === false) return null;
+  if (!data.accessToken || isTokenExpired(data.accessToken)) throw new Error("유효한 액세스 토큰을 받지 못했습니다.");
+  return data.accessToken;
+}

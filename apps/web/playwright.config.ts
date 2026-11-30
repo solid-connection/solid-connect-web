@@ -34,6 +34,7 @@ export default defineConfig({
       timeout: 120_000,
       env: {
         NEXT_PUBLIC_API_SERVER_URL: "http://127.0.0.1:43180",
+        NEXT_PUBLIC_WEB_URL: "http://127.0.0.1:43181",
         NEXT_TELEMETRY_DISABLED: "1",
         SENTRY_AUTH_TOKEN: "",
       },

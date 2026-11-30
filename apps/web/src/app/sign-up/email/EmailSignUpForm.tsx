@@ -9,13 +9,13 @@ import { useEffect, useState } from "react";
 import { usePostEmailSignUp } from "@/apis/Auth";
 import { showIconToast } from "@/lib/toast/showIconToast";
 import { IconCheckBlue, IconExpRed, IconEyeOff, IconEyeOn } from "@/public/svgs/ui";
-import { AUTH_REDIRECT_PARAM, buildSignUpPath, getSafeCommunityRedirectPath } from "@/utils/authRedirect";
+import { AUTH_REDIRECT_PARAM, buildSignUpPath, getReturnPath } from "@/utils/authRedirect";
 import useIsDesktopViewport from "@/utils/useIsDesktopViewport";
 
 const EmailSignUpForm = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectPath = getSafeCommunityRedirectPath(searchParams?.get(AUTH_REDIRECT_PARAM)) ?? undefined;
+  const redirectPath = getReturnPath(searchParams?.get(AUTH_REDIRECT_PARAM)) ?? undefined;
   const [currentStep, setCurrentStep] = useState<number>(0);
   const [email, setEmail] = useState<string>("");
   const [showPassword, setShowPassword] = useState<boolean>(false);

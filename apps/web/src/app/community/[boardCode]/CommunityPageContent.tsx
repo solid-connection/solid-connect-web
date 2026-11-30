@@ -2,15 +2,14 @@
 
 import { FilterChips } from "@solid-connect/ui/filter-chips";
 import clsx from "clsx";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { useGetPostList } from "@/apis/community";
 import { COMMUNITY_INITIAL_CATEGORY } from "@/apis/community/postListQuery";
 import { COMMUNITY_BOARDS, COMMUNITY_CATEGORIES } from "@/constants/community";
-import useAuthStore from "@/lib/zustand/useAuthStore";
 import useReportedPostsStore from "@/lib/zustand/useReportedPostsStore";
 import type { ListPost } from "@/types/community";
-import { buildLoginPathWithRedirect } from "@/utils/authRedirect";
 import useIsDesktopViewport from "@/utils/useIsDesktopViewport";
 import { CommunityPostListSkeleton } from "./CommunityPageSkeleton";
 import CommunityRegionSelector from "./CommunityRegionSelector";
@@ -27,10 +26,6 @@ const CommunityPageContent = ({ boardCode }: CommunityPageContentProps) => {
   const reportedPostIds = useReportedPostsStore((state) => state.reportedPostIds);
   const blockedUserIds = useReportedPostsStore((state) => state.blockedUserIds);
   const blockedPostIds = useReportedPostsStore((state) => state.blockedPostIds);
-  const accessToken = useAuthStore((state) => state.accessToken);
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-  const isInitialized = useAuthStore((state) => state.isInitialized);
-  const refreshStatus = useAuthStore((state) => state.refreshStatus);
   const isDesktop = useIsDesktopViewport();
 
   const { data: posts = [], isPending } = useGetPostList({
@@ -66,18 +61,6 @@ const CommunityPageContent = ({ boardCode }: CommunityPageContentProps) => {
     router.push(`/community/${newBoard}`);
   };
 
-  const postWriteHandler = () => {
-    const createPath = `/community/${boardCode}/create`;
-
-    if (!isInitialized || refreshStatus === "refreshing") {
-      return;
-    }
-
-    const nextPath = isAuthenticated && accessToken ? createPath : buildLoginPathWithRedirect(createPath);
-
-    router.push(nextPath);
-  };
-
   const getBoardNameKo = (code: string) => {
     return COMMUNITY_BOARDS.find((board) => board.code === code)?.nameKo ?? "";
   };
@@ -90,7 +73,7 @@ const CommunityPageContent = ({ boardCode }: CommunityPageContentProps) => {
     visiblePosts,
     isPending,
     handleBoardChange,
-    postWriteHandler,
+    createHref: `/community/${boardCode}/create`,
   };
 
   if (isDesktop === null) {
@@ -108,7 +91,7 @@ type CommunityViewProps = {
   visiblePosts: ListPost[];
   isPending: boolean;
   handleBoardChange: (newBoard: string) => void;
-  postWriteHandler: () => void;
+  createHref: string;
 };
 
 const CommunityMobileView = ({
@@ -119,7 +102,7 @@ const CommunityMobileView = ({
   visiblePosts,
   isPending,
   handleBoardChange,
-  postWriteHandler,
+  createHref,
 }: CommunityViewProps) => {
   return (
     <div>
@@ -135,7 +118,7 @@ const CommunityMobileView = ({
         style={{ padding: "10px 0 10px 18px" }}
       />
       {isPending ? <CommunityPostListSkeleton /> : <MobilePostCards posts={visiblePosts} boardCode={boardCode} />}
-      <PostWriteButton onClick={postWriteHandler} />
+      <PostWriteButton href={createHref} />
     </div>
   );
 };
@@ -148,7 +131,7 @@ const CommunityDesktopView = ({
   visiblePosts,
   isPending,
   handleBoardChange,
-  postWriteHandler,
+  createHref,
 }: CommunityViewProps) => {
   return (
     <div className="min-h-screen bg-k-50 px-8 py-8 lg:px-10">
@@ -160,13 +143,13 @@ const CommunityDesktopView = ({
             교환학생 준비와 파견 생활에 필요한 이야기를 주제별로 살펴보세요.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={postWriteHandler}
+        <Link
+          href={createHref}
+          prefetch={false}
           className="rounded-lg bg-primary px-5 py-3 text-white transition-colors typo-sb-9 hover:bg-primary-700"
         >
           글쓰기
-        </button>
+        </Link>
       </header>
 
       <div className="grid items-start gap-8 xl:grid-cols-[280px_minmax(0,1fr)]">

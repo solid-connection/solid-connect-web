@@ -17,6 +17,7 @@ export const useChatScroll = ({ messages, outgoingCount, isLoadingOlder, setRead
   const containerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const atBottomRef = useRef(true);
+  const bottomPositionRef = useRef(0);
   const initializedRef = useRef(false);
   const previousLastKeyRef = useRef<string | null>(null);
   const previousOutgoingCountRef = useRef(outgoingCount);
@@ -31,6 +32,7 @@ export const useChatScroll = ({ messages, outgoingCount, isLoadingOlder, setRead
     const container = containerRef.current;
     if (!container) return;
     container.scrollTop = container.scrollHeight;
+    bottomPositionRef.current = container.scrollTop;
     atBottomRef.current = true;
     setHasNewMessages(false);
     updateReading();
@@ -40,8 +42,23 @@ export const useChatScroll = ({ messages, outgoingCount, isLoadingOlder, setRead
     const container = containerRef.current;
     if (!container) return;
     atBottomRef.current = container.scrollHeight - container.scrollTop - container.clientHeight < BOTTOM_THRESHOLD_PX;
-    if (atBottomRef.current) setHasNewMessages(false);
+    if (atBottomRef.current) {
+      bottomPositionRef.current = container.scrollHeight - container.clientHeight;
+      setHasNewMessages(false);
+    }
     updateReading();
+  }, [updateReading]);
+
+  // Layout and incoming messages can run before the browser delivers a scroll event.
+  const isFollowingLatest = useCallback(() => {
+    const container = containerRef.current;
+    if (!container || !atBottomRef.current) return false;
+    const previousBottom = Math.min(bottomPositionRef.current, container.scrollHeight - container.clientHeight);
+    if (previousBottom - container.scrollTop >= BOTTOM_THRESHOLD_PX) {
+      atBottomRef.current = false;
+      updateReading();
+    }
+    return atBottomRef.current;
   }, [updateReading]);
 
   const captureAnchor = useCallback(() => {
@@ -73,7 +90,7 @@ export const useChatScroll = ({ messages, outgoingCount, isLoadingOlder, setRead
           container.scrollTop +=
             element.getBoundingClientRect().top - container.getBoundingClientRect().top - anchor.offset;
         if (!isLoadingOlder) anchorRef.current = null;
-      } else if ((!initializedRef.current && messages.length > 0) || hasNewOutgoing || atBottomRef.current) {
+      } else if ((!initializedRef.current && messages.length > 0) || hasNewOutgoing || isFollowingLatest()) {
         scrollToBottom();
       } else if (newLastMessage) {
         setHasNewMessages(true);
@@ -83,7 +100,7 @@ export const useChatScroll = ({ messages, outgoingCount, isLoadingOlder, setRead
       previousLastKeyRef.current = lastKey;
       previousOutgoingCountRef.current = outgoingCount;
     },
-    [isLoadingOlder, messages, outgoingCount, scrollToBottom],
+    [isFollowingLatest, isLoadingOlder, messages, outgoingCount, scrollToBottom],
   );
 
   useEffect(
@@ -92,7 +109,7 @@ export const useChatScroll = ({ messages, outgoingCount, isLoadingOlder, setRead
       if (!content) return;
       // Image layout changes should keep the bottom pinned only while the reader is already there.
       const observer = new ResizeObserver(() => {
-        if (atBottomRef.current && !anchorRef.current) scrollToBottom();
+        if (!anchorRef.current && isFollowingLatest()) scrollToBottom();
       });
       observer.observe(content);
       document.addEventListener("visibilitychange", updateReading);
@@ -103,7 +120,7 @@ export const useChatScroll = ({ messages, outgoingCount, isLoadingOlder, setRead
         setReading(false);
       };
     },
-    [scrollToBottom, setReading, updateReading],
+    [isFollowingLatest, scrollToBottom, setReading, updateReading],
   );
 
   return { containerRef, contentRef, onScroll, captureAnchor, scrollToBottom, hasNewMessages };

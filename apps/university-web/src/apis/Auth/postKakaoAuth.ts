@@ -1,3 +1,4 @@
+import { announceAccountChange } from "@solid-connect/auth/store";
 import { useMutation } from "@tanstack/react-query";
 
 import type { AxiosError } from "axios";
@@ -17,9 +18,8 @@ const usePostKakaoAuth = () => {
     mutationFn: (data) => authApi.postKakaoAuth(data),
     onSuccess: (data) => {
       if (data.isRegistered) {
-        // 기존 회원일 시 - Zustand persist가 자동으로 localStorage에 저장
-        // refreshToken은 서버에서 HTTP-only 쿠키로 자동 설정됨
         setAccessToken(data.accessToken);
+        announceAccountChange();
 
         showIconToast("logo", "로그인에 성공했습니다.");
         setTimeout(() => {

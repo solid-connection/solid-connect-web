@@ -15,6 +15,7 @@ interface UseGetPostListProps {
 
 export const getPostListQueryOptions = ({ boardCode, category = null }: UseGetPostListProps) =>
   queryOptions({
+    meta: { sessionIndependent: true },
     queryKey: communityPostListQueryKey(boardCode, category),
     queryFn: async () => {
       const response = await communityApi.getPostList(boardCode, category);

@@ -29,14 +29,12 @@ export interface EmailSignUpResponse {
 
 export interface EmailSignInResponse {
   accessToken: string;
-  refreshToken: string;
 }
 
 // Kakao
 export interface RegisteredKakaoAuthReponse {
   isRegistered: true;
   accessToken: string;
-  refreshToken: string;
 }
 
 export interface UnregisteredKakaoAuthReponse {
@@ -51,7 +49,6 @@ export interface UnregisteredKakaoAuthReponse {
 export interface RegisteredAppleAuthResponse {
   isRegistered: true;
   accessToken: string;
-  refreshToken: string;
 }
 
 export interface UnregisteredAppleAuthResponse {
@@ -83,7 +80,6 @@ export interface SignUpRequest {
 
 export interface SignUpResponse {
   accessToken: string;
-  refreshToken: string;
 }
 
 export interface ReissueAccessTokenResponse {

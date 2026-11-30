@@ -138,6 +138,7 @@ test("토큰 갱신의 일시 장애에서 초안과 선택 이미지를 보존�
   await page
     .getByLabel("채팅 이미지 선택")
     .setInputFiles({ name: "draft.png", mimeType: "image/png", buffer: Buffer.from("image") });
+  await request.post(`${apiURL}/__control`, { data: { accessExpiry: 7258118400 } });
   await page.clock.setFixedTime(new Date("2100-01-01T00:00:01Z"));
   await request.post(`${apiURL}/__control`, { data: { paused: true, reissueStatus: 503 } });
   await expect(page.getByRole("button", { name: "다시 연결", exact: true })).toBeVisible();
@@ -160,6 +161,8 @@ test("만료된 토큰으로 방에 처음 들어가도 로그인 재요청 없�
   await page.goto("/mentor/chat");
   const room = page.getByRole("link").filter({ hasText: "두번째 멘토" });
   await expect(room).toBeVisible();
+  const initialRefreshes = (await (await request.get(`${apiURL}/__state`)).json()).refreshes;
+  await request.post(`${apiURL}/__control`, { data: { accessExpiry: 7258118400 } });
   await page.clock.setFixedTime(new Date("2100-01-01T00:00:01Z"));
   await request.post(`${apiURL}/__control`, { data: { reissueStatus: 503 } });
   await room.click();
@@ -170,7 +173,7 @@ test("만료된 토큰으로 방에 처음 들어가도 로그인 재요청 없�
   await page.getByRole("button", { name: "다시 확인", exact: true }).click();
   await expect(page.getByText("실시간으로 연결되어 있어요.")).toBeVisible();
   await expect(page.getByText("아직 대화가 없어요. 첫 메시지를 보내보세요.")).toBeVisible();
-  expect((await (await request.get(`${apiURL}/__state`)).json()).refreshes).toBe(2);
+  expect((await (await request.get(`${apiURL}/__state`)).json()).refreshes).toBe(initialRefreshes + 2);
 });
 
 test("이전 기록을 읽는 중 토큰이 만료되고 수신해도 초안과 전송을 유지한다", async ({ page, request }) => {
@@ -182,6 +185,7 @@ test("이전 기록을 읽는 중 토큰이 만료되고 수신해도 초안과 
   await expect.poll(() => region.evaluate((element) => element.scrollTop)).toBe(0);
   const input = page.getByRole("textbox", { name: "메시지", exact: true });
   await input.fill("만료 후에도 보낼 초안");
+  await request.post(`${apiURL}/__control`, { data: { accessExpiry: 7258118400 } });
   await page.clock.setFixedTime(new Date("2100-01-01T00:00:01Z"));
   await request.post(`${apiURL}/__control`, { data: { reissueStatus: 200, push: 1 } });
   await expect(page.getByText("복구 메시지 1", { exact: true })).toHaveCount(1);

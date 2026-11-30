@@ -10,6 +10,7 @@ import { type UniversityDetailResponse, universitiesApi } from "./api";
  */
 const useGetUniversityDetail = (universityInfoForApplyId: number) => {
   return useQuery<UniversityDetailResponse, AxiosError, University>({
+    meta: { sessionIndependent: true },
     queryKey: [QueryKeys.universities.universityDetail, universityInfoForApplyId],
     queryFn: () => universitiesApi.getUniversityDetail({ univApplyInfoId: universityInfoForApplyId }),
     enabled: !!universityInfoForApplyId,

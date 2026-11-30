@@ -33,25 +33,40 @@ test("이메일 로그인 실패 후 입력을 수정해 로그인하고 마이�
 for (const path of ["/my", "/mentor"]) {
   test(`비회원의 ${path} 진입은 로그인으로 안내한다`, async ({ page }) => {
     await page.goto(path);
-    await expect(page).toHaveURL("/login");
+    await expect(page).toHaveURL(`/login?redirect=${encodeURIComponent(path)}`);
     await expect(page.getByPlaceholder("이메일", { exact: true })).toBeVisible();
   });
 }
 
-test("비회원 채팅은 로그인 링크만 제공하고 채팅 API를 호출하지 않는다", async ({ page, request }) => {
+test("비회원 채팅은 로그인으로 이동하고 채팅 API를 호출하지 않는다", async ({ page, request }) => {
   await page.goto("/mentor/chat/1");
-  await expect(page.getByText("채팅하려면 로그인이 필요해요.")).toBeVisible();
-  await expect(page.getByRole("link", { name: "로그인하기", exact: true })).toHaveAttribute("href", "/login");
+  await expect(page).toHaveURL("/login?redirect=%2Fmentor%2Fchat%2F1");
   await expect(page.getByRole("form", { name: "채팅 메시지 작성" })).toHaveCount(0);
   expect((await (await request.get(`${apiURL}/__state`)).json()).reads).toBe(0);
 });
 
 test("커뮤니티에서 글쓰기를 누르면 로그인 후 원래 작성 화면으로 돌아온다", async ({ page }) => {
+  let finishRestore!: () => void;
+  const restoring = new Promise<void>((resolve) => {
+    finishRestore = resolve;
+  });
+  await page.route(
+    "**/api/session/restore",
+    async (route) => {
+      await restoring;
+      await route.continue();
+    },
+    { times: 1 },
+  );
   await page.goto("/community");
   await expect(page).toHaveURL("/community/FREE");
   await expect(page.getByText("교환학생 준비 질문", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "글쓰기", exact: true }).click();
-  await expect(page).toHaveURL(/\/login\?redirect=/);
+  try {
+    await page.getByRole("link", { name: "글쓰기", exact: true }).click();
+    await expect(page).toHaveURL(/\/login\?redirect=/);
+  } finally {
+    finishRestore();
+  }
   await page.getByPlaceholder("이메일", { exact: true }).fill("student@example.test");
   await page.getByPlaceholder("비밀번호", { exact: true }).fill("LocalTest123!");
   await page.getByRole("button", { name: "로그인", exact: true }).click();
@@ -74,7 +89,7 @@ test("비회원 지원자 현황에서 로그인으로 이동한다", async ({ p
   await page.goto("/university/application");
   await expect(page.getByText("로그인하고 지금 바로 경쟁률을 확인하세요.")).toBeVisible();
   await page.getByRole("link", { name: "로그인하러가기" }).click();
-  await expect(page).toHaveURL("/login");
+  await expect(page).toHaveURL("/login?redirect=%2Funiversity%2Fapplication");
 });
 
 test("약관과 잘못된 채팅방 주소를 안전하게 표시한다", async ({ page }) => {
@@ -85,6 +100,7 @@ test("약관과 잘못된 채팅방 주소를 안전하게 표시한다", async 
       .filter({ hasText: /^제1조 \(목적\)$/ })
       .filter({ visible: true }),
   ).toBeVisible();
+  await login(page);
   await page.goto("/mentor/chat/not-a-number");
   await expect(page.getByText("존재하지 않는 페이지입니다", { exact: true })).toBeVisible();
   await expect(page.getByRole("form", { name: "채팅 메시지 작성" })).toHaveCount(0);
@@ -97,6 +113,6 @@ test("로그아웃 후에는 개인 채팅 기록에 다시 접근할 수 없다
   await page.getByRole("button", { name: "로그아웃", exact: true }).click();
   await expect(page).toHaveURL("/");
   await page.goto("/mentor/chat/1");
-  await expect(page.getByText("채팅하려면 로그인이 필요해요.")).toBeVisible();
+  await expect(page).toHaveURL("/login?redirect=%2Fmentor%2Fchat%2F1");
   await expect(page.locator("[data-message-key]")).toHaveCount(0);
 });

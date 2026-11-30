@@ -8,11 +8,7 @@ import { z } from "zod";
 import { usePostEmailAuth } from "@/apis/Auth";
 import { IconArrowBackFilled, IconSolidConnectionFullBlackLogo } from "@/public/svgs";
 import { IconEmailIcon, IconKakaoLogo } from "@/public/svgs/auth";
-import {
-  AUTH_REDIRECT_PARAM,
-  buildSignUpEmailPathWithRedirect,
-  getSafeCommunityRedirectPath,
-} from "@/utils/authRedirect";
+import { AUTH_REDIRECT_PARAM, buildSignUpEmailPathWithRedirect, getReturnPath } from "@/utils/authRedirect";
 import { kakaoLogin } from "@/utils/authUtils";
 import useIsDesktopViewport from "@/utils/useIsDesktopViewport";
 import useInputHandler from "./_hooks/useInputHandler";
@@ -28,9 +24,9 @@ type LoginFormData = z.infer<typeof loginSchema>;
 const LoginContent = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectPath = getSafeCommunityRedirectPath(searchParams?.get(AUTH_REDIRECT_PARAM)) ?? undefined;
+  const redirectPath = getReturnPath(searchParams?.get(AUTH_REDIRECT_PARAM)) ?? undefined;
 
-  const { mutate: postEmailAuth, isPending } = usePostEmailAuth({ redirectPath });
+  const { mutate: postEmailAuth, isPending } = usePostEmailAuth();
   const { showPasswordField, handleEmailChange } = useInputHandler();
   const isDesktop = useIsDesktopViewport();
 

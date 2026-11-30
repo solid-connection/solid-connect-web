@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { buildExpiredSessionLoginPath } from "@solid-connect/auth/routes";
+import { useState } from "react";
 import { useDeleteWish, useGetWishList, usePostAddWish } from "@/apis/universities";
 import { showIconToast } from "@/lib/toast/showIconToast";
 import useAuthStore from "@/lib/zustand/useAuthStore";
 import { IconShare, IconShareFilled } from "@/public/svgs";
+import { initializeSession } from "@/utils/axiosInstance";
 
 const likeIcon = (
   <svg xmlns="http://www.w3.org/2000/svg" width="19" height="16" viewBox="0 0 19 16" fill="none">
@@ -31,25 +33,47 @@ interface UniversityBtnsProps {
 const UniversityBtns = ({ universityId }: UniversityBtnsProps) => {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
-  const [isLiked, setIsLiked] = useState(false);
+  const sessionBusy = useAuthStore((state) => !state.isInitialized || state.isLoading);
   const [isShareActive, setIsShareActive] = useState(false);
-  const { data: favoriteUniv } = useGetWishList(isAuthenticated);
-  const { mutate: postUniversityFavorite } = usePostAddWish();
-  const { mutate: deleteUniversityFavorite } = useDeleteWish();
+  const favorites = useGetWishList(isAuthenticated);
+  const addWish = usePostAddWish();
+  const deleteWish = useDeleteWish();
+  const isLiked = isAuthenticated && !!favorites.data?.some((university) => university.id === universityId);
 
-  useEffect(() => {
-    favoriteUniv?.forEach((univ) => {
-      if (univ.id === universityId) {
-        setIsLiked(true);
+  function goToLogin() {
+    const { pathname, search, hash } = window.location;
+    const loginPath = buildExpiredSessionLoginPath(pathname + search + hash);
+    window.location.assign(loginPath);
+  }
+
+  async function toggleFavorite() {
+    if (useAuthStore.getState().isLoading) return;
+    if (useAuthStore.getState().refreshStatus === "retryable") {
+      await initializeSession();
+      if (useAuthStore.getState().refreshStatus === "retryable") {
+        showIconToast("logo", "로그인 상태를 확인하지 못했어요. 다시 시도해주세요.");
+        return;
       }
-    });
-  }, [favoriteUniv, universityId]);
-
-  useEffect(() => {
-    if (!isAuthenticated) {
-      setIsLiked(false);
     }
-  }, [isAuthenticated]);
+    if (!useAuthStore.getState().isAuthenticated) {
+      goToLogin();
+      return;
+    }
+    const latest = favorites.isError || !favorites.data ? await favorites.refetch() : favorites;
+    if (!useAuthStore.getState().isAuthenticated) {
+      goToLogin();
+      return;
+    }
+    if (latest.isError || !latest.data) return;
+    const removing = latest.data.some((university) => university.id === universityId);
+    const mutation = removing ? deleteWish : addWish;
+    mutation.mutate(universityId, {
+      onSuccess: () => showIconToast("univ", removing ? "관심학교가 해제되었습니다" : "관심학교에 추가되었습니다"),
+      onError: () => {
+        if (!useAuthStore.getState().isAuthenticated) goToLogin();
+      },
+    });
+  }
 
   const handleCopy = () => {
     navigator.clipboard
@@ -66,21 +90,11 @@ const UniversityBtns = ({ universityId }: UniversityBtnsProps) => {
   return (
     <>
       <button
-        onClick={() => {
-          if (!isAuthenticated) {
-            showIconToast("logo", "로그인 후 이용 가능합니다.");
-            return;
-          }
-          if (isLiked) {
-            deleteUniversityFavorite(universityId);
-            setIsLiked(false);
-            showIconToast("univ", "관심학교가 해제되었습니다");
-          } else {
-            postUniversityFavorite(universityId);
-            setIsLiked(true);
-            showIconToast("univ", "관심학교 추가되었습니다");
-          }
-        }}
+        type="button"
+        aria-label="관심학교"
+        aria-pressed={isLiked}
+        disabled={sessionBusy || favorites.isFetching || addWish.isPending || deleteWish.isPending}
+        onClick={toggleFavorite}
         className="rounded-full border border-white/80 bg-magic-university-action-glass p-3 text-magic-university-action drop-shadow-magic-university-action backdrop-blur-[2px] transition-transform duration-200 ease-in-out hover:scale-110 focus:outline-none focus:ring-2 focus:ring-white/50 active:scale-95"
       >
         {isLiked ? likeIconFilled : likeIcon}

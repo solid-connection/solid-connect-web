@@ -4,19 +4,19 @@ import { useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import { usePostKakaoAuth } from "@/apis/Auth";
 import CloudSpinnerPage from "@/components/ui/CloudSpinnerPage";
-import { AUTH_REDIRECT_PARAM, getSafeCommunityRedirectPath } from "@/utils/authRedirect";
+import { AUTH_REDIRECT_PARAM, buildLoginPathWithRedirect, getReturnPath } from "@/utils/authRedirect";
 
 const attemptedKakaoAuthCodes = new Set<string>();
 
 const KakaoLoginCallbackPage = () => {
   const searchParams = useSearchParams();
-  const redirectPath =
-    getSafeCommunityRedirectPath(searchParams?.get("state") ?? searchParams?.get(AUTH_REDIRECT_PARAM)) ?? undefined;
+  const redirectPath = getReturnPath(searchParams?.get("state") ?? searchParams?.get(AUTH_REDIRECT_PARAM)) ?? undefined;
   const { mutate: postKakaoAuth } = usePostKakaoAuth({ redirectPath });
   const code = searchParams?.get("code");
 
   useEffect(() => {
     if (!code) {
+      window.location.replace(buildLoginPathWithRedirect(redirectPath));
       return;
     }
 
@@ -27,7 +27,7 @@ const KakaoLoginCallbackPage = () => {
 
     attemptedKakaoAuthCodes.add(code);
     postKakaoAuth({ code });
-  }, [code, postKakaoAuth]);
+  }, [code, postKakaoAuth, redirectPath]);
 
   return <CloudSpinnerPage />;
 };

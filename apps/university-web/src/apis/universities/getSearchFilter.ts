@@ -54,6 +54,7 @@ const useGetUniversitySearchByFilter = (
   };
 
   const query = useQuery<SearchFilterResponse, AxiosError, ListUniversityWithHome[]>({
+    meta: { sessionIndependent: true },
     queryKey: [QueryKeys.universities.searchFilter, filters],
     queryFn: () => universitiesApi.getSearchFilter({ params: buildParams() }),
     enabled: Object.values(filters).some((value) => {

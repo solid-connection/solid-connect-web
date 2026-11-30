@@ -14,6 +14,7 @@ type UseGetRecommendedUniversitiesParams = {
  */
 const useGetRecommendedUniversities = ({ isLogin }: UseGetRecommendedUniversitiesParams) => {
   return useQuery<RecommendedUniversitiesResponse, AxiosError, ListUniversity[]>({
+    meta: { sessionIndependent: !isLogin },
     queryKey: [QueryKeys.universities.recommendedUniversities, isLogin],
     queryFn: () => universitiesApi.getRecommendedUniversities({ isLogin }),
     staleTime: 1000 * 60 * 5,

@@ -30,6 +30,13 @@ const PostModifyContent = ({ boardCode, postId }: PostModifyContentProps) => {
     return <div>게시글을 불러오는 데 오류가 발생했습니다.</div>;
   }
 
+  if (!post.isOwner)
+    return (
+      <p role="alert" className="px-5 py-8">
+        본인이 작성한 게시글만 수정할 수 있어요.
+      </p>
+    );
+
   return (
     <div>
       <PostModifyForm

@@ -15,10 +15,9 @@ export const changePasswordSchema = z
     currentPassword: z.string().min(8, "8자리 이상 입력해주세요."),
     newPassword: z
       .string()
-      .min(8, "비밀번호는 대문자, 소문자, 숫자를 포함한 8자 이상이어야 합니다.")
       .regex(
-        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[A-Za-z\d]{8,}$/,
-        "비밀번호는 대문자, 소문자, 숫자를 포함한 8자 이상이어야 합니다.",
+        /^(?=.*[A-Za-z])(?=.*\d)(?=.*[!@#$%^&*()_+\-={}[\]|:;"'<>,.?/`~])\S{8,}$/,
+        "비밀번호는 공백 없이 영문과 숫자 및 특수문자를 포함해 8자 이상으로 입력해주세요.",
       ),
     newPasswordConfirmation: z.string().min(1, "비밀번호를 다시 입력해주세요."),
   })
@@ -34,7 +33,7 @@ interface ChangePasswordFormData {
 }
 
 const PasswordContent = () => {
-  const { mutate: patchMyPassword } = usePatchMyPassword();
+  const { mutate: patchMyPassword, isPending } = usePatchMyPassword();
   const [step, setStep] = useState(0); // 0: 현재 비밀번호, 1: 새 비밀번호
   const isDesktop = useIsDesktopViewport(false);
 
@@ -70,6 +69,7 @@ const PasswordContent = () => {
   // watch 대신 dirtyFields와 errors를 사용해 버튼 활성화 상태 결정
   const isStep1ButtonEnabled = dirtyFields.currentPassword && !errors.currentPassword;
   const isStep2ButtonEnabled =
+    !isPending &&
     dirtyFields.newPassword &&
     dirtyFields.newPasswordConfirmation &&
     !errors.newPassword &&
@@ -154,7 +154,7 @@ const PasswordDesktopView = ({
         <aside className="sticky top-8 rounded-lg border border-k-100 bg-white p-6">
           <h2 className="text-k-900 typo-bold-4">보안 안내</h2>
           <div className="mt-5 space-y-4 text-k-600 typo-medium-3">
-            <p>새 비밀번호는 대문자, 소문자, 숫자를 포함해 8자 이상으로 설정해야 합니다.</p>
+            <p>새 비밀번호는 공백 없이 영문과 숫자 및 특수문자를 포함해 8자 이상으로 설정해주세요.</p>
             <p>다른 서비스에서 사용 중인 비밀번호와 동일하게 설정하지 않는 것을 권장합니다.</p>
           </div>
         </aside>

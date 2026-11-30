@@ -21,7 +21,7 @@ const imageRemotePatterns = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  transpilePackages: ["@solid-connect/ui"],
+  transpilePackages: ["@solid-connect/ui", "@solid-connect/auth"],
   assetPrefix: "/university-static",
   reactCompiler: {
     compilationMode: "annotation",
@@ -63,6 +63,10 @@ const nextConfig = {
   },
   typescript: {
     ignoreBuildErrors: true,
+  },
+  async redirects() {
+    const mainWebUrl = process.env.NEXT_PUBLIC_WEB_URL;
+    return mainWebUrl ? [{ source: "/login", destination: new URL("/login", mainWebUrl).href, permanent: false }] : [];
   },
   async rewrites() {
     return [

@@ -41,6 +41,7 @@ const createCommunityPostListQueryClient = async (boardCode: string) => {
   const queryClient = new QueryClient();
 
   await queryClient.prefetchQuery({
+    meta: { sessionIndependent: true },
     queryKey: communityPostListQueryKey(boardCode, COMMUNITY_INITIAL_CATEGORY),
     queryFn: async () => {
       const result = await getPostListServer({

@@ -20,7 +20,6 @@ import CloudSpinnerPage from "@/components/ui/CloudSpinnerPage";
 import { showIconToast } from "@/lib/toast/showIconToast";
 import useAuthStore from "@/lib/zustand/useAuthStore";
 import { IconImage } from "@/public/svgs";
-import { buildLoginPathWithRedirect, LOGIN_REQUIRED_MESSAGE } from "@/utils/authRedirect";
 import useIsDesktopViewport from "@/utils/useIsDesktopViewport";
 
 type PostFormProps = {
@@ -83,19 +82,6 @@ const PostForm = ({ boardCode }: PostFormProps) => {
   } = useCommunityImageUpload();
 
   const createPostMutation = useCreatePost();
-  const createPath = `/community/${boardCode}/create`;
-
-  useEffect(() => {
-    if (!isInitialized || refreshStatus === "refreshing") {
-      return;
-    }
-
-    if (!isAuthenticated || !accessToken) {
-      // SPA 이동이라 토스트가 로그인 페이지까지 유지된다.
-      showIconToast("logo", LOGIN_REQUIRED_MESSAGE);
-      router.replace(buildLoginPathWithRedirect(createPath));
-    }
-  }, [accessToken, createPath, isAuthenticated, isInitialized, refreshStatus, router]);
 
   useEffect(() => {
     if (isDesktop === null) {

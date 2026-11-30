@@ -1,3 +1,10 @@
+import {
+  buildLoginPathWithRedirect,
+  getLoginDestination,
+  getPageAccess,
+  requiresFreshLogin,
+} from "@solid-connect/auth/routes";
+import { checkGuestPageSession, hasRefreshCookie } from "@solid-connect/auth/server";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
@@ -25,7 +32,7 @@ const isProbePath = (pathname: string) => {
   return blockedPathPrefixes.some((prefix) => pathname.startsWith(prefix));
 };
 
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
 
   if (pathname === "/robots.txt" && isStageHostname(request.nextUrl.hostname)) {
@@ -48,6 +55,23 @@ export function proxy(request: NextRequest) {
     });
   }
 
+  const access = getPageAccess(pathname);
+  if (access === "protected" && !hasRefreshCookie(request)) {
+    const login = new URL(buildLoginPathWithRedirect(pathname + request.nextUrl.search), request.url);
+    const response = NextResponse.redirect(login);
+    response.headers.set("Cache-Control", "private, no-store");
+    return response;
+  }
+  if (
+    access === "guest" &&
+    !requiresFreshLogin(request.nextUrl.searchParams) &&
+    (await checkGuestPageSession(request))
+  ) {
+    const target = getLoginDestination(request.nextUrl.searchParams.get("redirect"));
+    const response = NextResponse.redirect(new URL(target, request.url));
+    response.headers.set("Cache-Control", "private, no-store");
+    return response;
+  }
   return NextResponse.next();
 }
 export const config = {
