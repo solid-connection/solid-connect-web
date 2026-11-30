@@ -18,7 +18,7 @@ const parseHomeUniversityId = (homeUniversity: string | undefined): number | nul
   return Number.isInteger(homeUniversityId) && homeUniversityId > 0 ? homeUniversityId : null;
 };
 
-type RefreshStatus = "idle" | "refreshing" | "success" | "retryable" | "failed";
+type RefreshStatus = "idle" | "refreshing" | "success" | "retryable" | "failed" | "redirecting";
 type ClientRole = UserRole.MENTOR | UserRole.MENTEE;
 
 const parseAuthToken = (token: string | null) => {
@@ -76,7 +76,7 @@ interface AuthState {
 
   setAccessToken: (token: string) => void;
   setRefreshedAccessToken: (token: string, expectedSessionVersion: number) => void;
-  clearAccessToken: () => void;
+  clearAccessToken: (status?: "failed" | "redirecting") => void;
   setClientRole: (role: ClientRole) => void;
   setLoading: (loading: boolean) => void;
   setInitialized: (initialized: boolean) => void;
@@ -109,7 +109,7 @@ const useAuthStore = create<AuthState>()(
         );
       },
 
-      clearAccessToken: () => {
+      clearAccessToken: (status = "failed") => {
         set((state) => ({
           sessionVersion: state.sessionVersion + 1,
           accessToken: null,
@@ -119,7 +119,7 @@ const useAuthStore = create<AuthState>()(
           isAuthenticated: false,
           isLoading: false,
           isInitialized: true,
-          refreshStatus: "failed",
+          refreshStatus: status,
         }));
       },
 
@@ -165,6 +165,13 @@ export function announceAccountChange() {
   } catch {
     // Cookie-based restoration still works when browser storage is unavailable.
   }
+}
+
+export function finishSignOut(destination: "/" | "/login?reauth=1", clearQueries: () => void) {
+  useAuthStore.getState().clearAccessToken("redirecting");
+  clearQueries();
+  announceAccountChange();
+  window.location.replace(destination);
 }
 
 export function watchAccountChanges() {

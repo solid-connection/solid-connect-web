@@ -1,5 +1,5 @@
 import { AuthenticationChangedError } from "@solid-connect/auth/client";
-import { announceAccountChange } from "@solid-connect/auth/store";
+import { finishSignOut } from "@solid-connect/auth/store";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import type { AxiosError } from "axios";
@@ -13,7 +13,6 @@ import { myPageApi, type PasswordPatchRequest } from "./api";
 const usePatchMyPassword = () => {
   const queryClient = useQueryClient();
   const router = useRouter();
-  const { clearAccessToken } = useAuthStore();
 
   return useMutation<void, AxiosError<{ message: string }>, PasswordPatchRequest>({
     mutationKey: [QueryKeys.MyPage.password, "patch"],
@@ -29,10 +28,7 @@ const usePatchMyPassword = () => {
           return;
         }
       }
-      clearAccessToken();
-      announceAccountChange();
-      queryClient.clear();
-      window.location.replace("/login?reauth=1");
+      finishSignOut("/login?reauth=1", () => queryClient.clear());
     },
   });
 };

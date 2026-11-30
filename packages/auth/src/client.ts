@@ -87,7 +87,7 @@ export function createSessionClient({
     const auth = useAuthStore.getState();
     if (refreshRequest?.sessionVersion === auth.sessionVersion) return refreshRequest.promise;
     const { accessToken: token, refreshStatus } = auth;
-    if (refreshStatus === "failed") return null;
+    if (refreshStatus === "failed" || refreshStatus === "redirecting") return null;
     // A token rejected by the server remains unusable even if its exp has not passed.
     if (token && !isTokenExpired(token) && refreshStatus !== "retryable") return token;
     return refreshAccessToken();
