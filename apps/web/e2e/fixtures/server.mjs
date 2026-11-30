@@ -216,7 +216,14 @@ const server = createServer(async (req, res) => {
       ],
     });
   if (path === "/univ-apply-infos/recommend")
-    return json({ recommendedUniversities: universities.filter((item) => item.id <= 6) });
+    return json({
+      recommendedUniversities: universities
+        .filter((item) => item.id <= 6)
+        .map((item) => ({
+          ...item,
+          backgroundImageUrl: item.id === 6 ? " " : "/images/region_europe.jpeg",
+        })),
+    });
   if (path.startsWith("/univ-apply-infos/search/"))
     return json({ univApplyInfoPreviews: searchUniversities(url.searchParams) });
   const universityId = path.match(/^\/univ-apply-infos\/(\d+)$/);
