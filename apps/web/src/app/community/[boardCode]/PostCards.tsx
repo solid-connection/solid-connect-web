@@ -2,7 +2,7 @@
 
 import { useVirtualizer } from "@tanstack/react-virtual";
 import Link from "next/link";
-import { useRef } from "react";
+import { useCallback, useRef } from "react";
 import Image from "@/components/ui/FallbackImage";
 import { IconPostLikeOutline } from "@/public/svgs";
 import { IconCommunication } from "@/public/svgs/community";
@@ -22,7 +22,8 @@ const PostCardsBase = ({ posts, boardCode, isDesktop }: PostCardsProps & { isDes
   const virtualizer = useVirtualizer({
     count: posts.length,
     getScrollElement: () => parentRef.current,
-    estimateSize: () => (isDesktop ? 156 : 140),
+    estimateSize: () => (isDesktop ? 176 : 140),
+    getItemKey: useCallback((index: number) => posts[index].id, [posts]),
     overscan: 5,
   });
 
@@ -43,11 +44,7 @@ const PostCardsBase = ({ posts, boardCode, isDesktop }: PostCardsProps & { isDes
   return (
     <div
       ref={parentRef}
-      className={
-        isDesktop
-          ? "flex flex-col overflow-auto rounded-lg border border-k-100 bg-white"
-          : "flex flex-col overflow-auto"
-      }
+      className={isDesktop ? "overflow-auto rounded-lg border border-k-100 bg-white" : "overflow-auto"}
       style={{
         height: isDesktop ? "calc(100vh - 240px)" : "calc(100vh - 220px)",
         contain: "strict",
@@ -64,13 +61,13 @@ const PostCardsBase = ({ posts, boardCode, isDesktop }: PostCardsProps & { isDes
           const post = posts[virtualItem.index];
           return (
             <div
-              key={post.id}
+              key={virtualItem.key}
+              ref={virtualizer.measureElement}
               style={{
                 position: "absolute",
                 top: 0,
                 left: 0,
                 width: "100%",
-                height: `${virtualItem.size}px`,
                 transform: `translateY(${virtualItem.start}px)`,
               }}
               data-index={virtualItem.index}
@@ -134,7 +131,7 @@ const PostCardBase = ({ post, priorityImage = false, isDesktop }: PostCardProps 
     <div
       className={
         isDesktop
-          ? "flex h-full justify-between border-b border-b-gray-c-100 px-6 py-5 transition-colors hover:bg-k-50"
+          ? "flex justify-between border-b border-b-gray-c-100 px-6 py-5 transition-colors hover:bg-k-50"
           : "flex justify-between border-b border-b-gray-c-100 px-5 py-4"
       }
     >
