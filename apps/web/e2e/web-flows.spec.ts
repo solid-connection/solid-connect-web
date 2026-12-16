@@ -46,6 +46,13 @@ test("비회원 채팅은 로그인 링크만 제공하고 채팅 API를 호출�
   expect((await (await request.get(`${apiURL}/__state`)).json()).reads).toBe(0);
 });
 
+test("커뮤니티 목록에서 게시글 제목이 세로로 잘리지 않는다", async ({ page }) => {
+  await page.goto("/community/FREE");
+  const title = page.getByText("교환학생 준비 질문", { exact: true });
+  await expect(title).toBeVisible();
+  await expect.poll(() => title.evaluate((el) => el.scrollHeight <= el.clientHeight)).toBe(true);
+});
+
 test("커뮤니티에서 글쓰기를 누르면 로그인 후 원래 작성 화면으로 돌아온다", async ({ page }) => {
   await page.goto("/community");
   await expect(page).toHaveURL("/community/FREE");
